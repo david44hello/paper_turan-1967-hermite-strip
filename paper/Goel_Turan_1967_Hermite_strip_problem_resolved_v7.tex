@@ -1,0 +1,2369 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tabularx,graphicx,placeins,microtype,needspace,tikz}
+\definecolor{holdsH}{RGB}{72,212,118}
+\definecolor{unknownH}{gray}{0.80}
+\definecolor{failsH}{RGB}{192,50,46}
+\usepackage{enumitem}
+\usepackage{xurl}
+\urlstyle{same}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Ht}{\mathcal H}
+\DeclareMathOperator{\Imag}{Im}
+\DeclareMathOperator{\Real}{Re}
+\newif\ifexpanded %
+\ifdefined\ExpandedEdition\expandedtrue\fi %
+\ifexpanded %
+\newcommand{\QuinticPlace}{Section~\ref{sec:quintic} (Theorem~\ref{thm:second})}
+\title{Expanded Version of ``Tur\'an's Hermite strip problem (1967) is resolved: the sharp half-width is $0.90366\ldots$''}
+\else %
+\newcommand{\QuinticPlace}{The expanded version~\cite{companion}}
+\newcommand{\CompanionNote}{Expanded version, with further results~\cite{companion}: \url{https://hexagonmath.org/2611.01105}}
+\title{Tur\'an's Hermite strip problem (1967) is resolved: the sharp half-width is $0.90366\ldots$}
+\fi %
+\author{Dave Goel}
+\date{\small $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.24547228}{November 17, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/UCEHU.PJOCK}{mathpreprints.org/UCEHU.PJOCK}}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\interfootnotelinepenalty=10000
+\skip\footins=7pt plus 6pt minus 3pt
+\enlargethispage{36pt}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_turan-1967-hermite-strip/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-11-26, 03:31 UTC} --- v5.40: \href{https://doi.org/10.5281/zenodo.24547228}{doi:10.5281/zenodo.24547228} (latest \href{https://doi.org/10.5281/zenodo.24547227}{24547227}) $\cdot$ \href{https://github.com/david44hello/paper_turan-1967-hermite-strip/tree/v5.40}{GitHub v5.40} $\cdot$ \href{https://hexagonmath.org/2611.01106}{Hexagon 2611.01106}
+\item \textbf{2026-12-04, 16:15 UTC} --- v5.51: \href{https://doi.org/10.5281/zenodo.24837626}{doi:10.5281/zenodo.24837626}
+\item \textbf{2026-12-20, 22:13 UTC} --- v5.52: \href{https://doi.org/10.5281/zenodo.25464650}{doi:10.5281/zenodo.25464650} $\cdot$ \href{https://github.com/david44hello/paper_turan-1967-hermite-strip/tree/v5.52}{GitHub v5.52}
+\item \textbf{2026-12-22, 16:09 UTC} --- v6: \href{https://doi.org/10.5281/zenodo.25534038}{doi:10.5281/zenodo.25534038} $\cdot$ \href{https://github.com/david44hello/paper_turan-1967-hermite-strip/tree/v6}{GitHub v6}
+\item \textbf{2026-12-23, 02:26 UTC} --- v7: \href{https://doi.org/10.5281/zenodo.25549379}{doi:10.5281/zenodo.25549379} $\cdot$ \href{https://github.com/david44hello/paper_turan-1967-hermite-strip/tree/v7}{GitHub v7}
+\end{itemize}
+Expanded version, with further results~\cite{companion}: \url{https://hexagonmath.org/2611.01105}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_turan-1967-hermite-strip/tree/v5.41/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; Palomar entry \texttt{PALOMAR-2026-11-28-000091} v1 at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-11-28-000091&version=1} registers 3 selected statements, for Theorem 1, on tag \url{https://github.com/david44hello/paper_turan-1967-hermite-strip/tree/v5.41/lean} ). 322 of 342 checked statements are proved unconditionally (including the two extremal cubics, the failure of every smaller half-width, Proposition~3, and single proof steps stated from facts that are proved in the same Lean files), and 20 (including the closed strip and the list of extremal polynomials in Theorem~1, Proposition~2, and Lemmas~8 and~10) are proved from computer certificates (four for Theorem~1 and Proposition~2, the trinomial one for Lemmas~8 and~10), stated for every point of the boxes (circle certificates: as linear inequalities without a solution, transfer certificates: as a consequence of the checked inequalities) that the programs in the supplement~\cite{records} check in exact arithmetic, and passed as theorem inputs (not formalized in Lean, and not custom Lean axioms).}
+\setcounter{footnote}{2}
+\ifexpanded %
+\noindent{\small\textbf{NOTE:} This is an expanded version of the more focused article~\cite{companion}: \url{https://hexagonmath.org/2611.01106}}\par\medskip
+\fi %
+\begin{abstract}
+Tur\'an asked whether a single strip $|\Imag z|\le c$ contains a zero of every
+polynomial $1+2z+aH_n(z)+bH_m(z)$, where $H_j$ is the $j$th Hermite
+polynomial (normalized so that $H_1(z)=2z$), $2\le n<m$, and $a,b$ are arbitrary complex numbers. The
+question appeared in Hayman's 1967 collection of research problems. For
+trinomials ($b=0$), Makai and Tur\'an proved that such a strip exists, and
+Schmeisser found its least half-width, $0.52891952\ldots$, in 1971. For the full family we prove that such a strip exists
+and find its least half-width,
+$0.903669747226\ldots=(\sqrt3/2)\cosh(\log(1+\sqrt2)/3)$.
+Only two of these polynomials have no zero in the open strip of this
+half-width: a cubic with a triple zero, and the cubic obtained by
+conjugating its coefficients $a$ and $b$.
+\ifexpanded %
+If the index pair $(2,3)$ is excluded, the least half-width is
+$0.87004537354988\ldots$, attained by exactly two conjugate quintics.
+\else %
+For every pair $(n,m)$ other than $(2,3)$, each such polynomial has a
+zero in the open strip $|\Imag z|<9/10$.
+\fi %
+A compactness argument, without computation, shows that some disk
+$|z|<R$, and so a strip, contains a zero of every such polynomial; this
+alone answers Tur\'an's question, but it gives no value of $R$.
+The proof of the exact constant combines analytic bounds with exact
+arithmetic certificates for finitely many cases; the analytic bounds
+are proved in the paper, and the certificates and the programs that
+check them are given in a supplement~\cite{records}.\footnotemark[2]
+\end{abstract}
+\noindent{\small\textit{2020 Mathematics Subject Classification:} Primary 30C15;
+Secondary 33C45, 65G30.}\par
+\noindent{\small\textit{Keywords:} zeros of polynomials, Hermite
+polynomials, Hermite expansions, Tur\'an's problem, computer-assisted
+proof.}\par
+
+\section{Introduction}
+Let $H_j$ denote the Hermite polynomials, normalized by $H_0=1$, $H_1=2z$
+and $H_{j+1}=2zH_j-2jH_{j-1}$. Tur\'an asked whether the Hermite
+expansion of a polynomial has a theory corresponding to the
+Landau--Fej\'er--Montel theory of polynomials, in which the lowest
+coefficients alone locate some of the zeros, whatever the higher terms
+are; see~\cite{mt}. Landau proved the first results of this kind, among them that every
+polynomial $1+z+az^n+bz^m$ with $1<n<m$ has a zero of modulus less than
+an absolute constant, whatever $a$, $b$, $n$ and $m$
+are~\cite[Ch.~IV, \S1]{dieudonne}. The first theorem for Hermite
+expansions, due to Makai and
+Tur\'an~\cite[Theorem~I]{mt}, states
+that there is an absolute constant $A$ such that every trinomial
+$1+2z+aH_n(z)$, with $n\ge2$ and $a\in\C$, has a zero in the strip
+$|\Imag z|\le A$. Schmeisser~\cite[pp.~147--148]{gs} found the least value of $A$,
+$K=0.52891952\ldots$, and showed that it is attained only by
+two conjugate cubic trinomials.
+
+Tur\'an asked for the next case. For integers $2\le n<m$ and
+$a,b\in\C$ put
+\[
+ F_{n,m}(z)=1+2z+aH_n(z)+bH_m(z).
+\]
+\emph{Is there an absolute constant $c$ such that every $F_{n,m}$ has at
+least one zero in the strip $|\Imag z|\le c$?} According to the tables of~\cite{hl}, the question first appeared in
+Hayman's 1967 collection of research problems~\cite{h67}; it is
+Problem~4.6 of the fiftieth anniversary edition~\cite{hl}. Tur\'an
+stated it again, as Problem~LXX of~\cite[p.~62]{t74}. In 1975
+Szeg\H{o} recorded Schmeisser's theorem and added that ``the
+corresponding problems for quadrinomials and more general equations
+remain open''~\cite[p.~158]{szego}. The 2018 draft of the anniversary
+edition states: ``No progress on this problem has been reported to
+us''~\cite[Update~4.6]{hl}. We know of no later work on it.
+
+We answer the question and determine the exact constant. Sums with more Hermite terms are not treated here; see the Discussion.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=5.35cm,y=1cm,font=\small]
+\pgfmathsetmacro{\Kval}{0.52891952}
+\pgfmathsetmacro{\Hval}{0.90366975}
+\pgfmathsetmacro{\Hzeroval}{0.87004537}
+\pgfmathsetmacro{\Xmax}{1.75}
+\pgfmathsetmacro{\Xtip}{1.86}
+\ifexpanded
+\pgfmathsetmacro{\Yshift}{1.1}
+\else
+\pgfmathsetmacro{\Yshift}{0.0}
+\fi
+\node[anchor=base, inner sep=0pt] at (\Kval,4.02+\Yshift) {\footnotesize $K = 0.5289\ldots$};
+\node[anchor=base east, inner sep=0pt] at (\Xtip,4.02+\Yshift) {\footnotesize Tur\'an's 1967 question~\cite{h67}: is $h < \infty$?};
+\fill[failsH] (0,3.3+\Yshift) rectangle (\Kval,3.8+\Yshift);
+\fill[unknownH] (\Kval,3.3+\Yshift) -- (\Xmax,3.3+\Yshift) -- (\Xtip,3.55+\Yshift) -- (\Xmax,3.8+\Yshift) -- (\Kval,3.8+\Yshift) -- cycle;
+\draw (0,3.3+\Yshift) -- (\Xmax,3.3+\Yshift) -- (\Xtip,3.55+\Yshift) -- (\Xmax,3.8+\Yshift) -- (0,3.8+\Yshift) -- cycle;
+\node[left,inner sep=9pt] at (0,3.55+\Yshift) {Schmeisser 1971~\cite{gs}};
+\node[text=white] at (0.264,3.55+\Yshift) {\footnotesize excluded};
+\node at (1.14,3.55+\Yshift) {$h \ge 0.5289\ldots$ \ (finiteness open)};
+\fill[failsH] (0,2.2+\Yshift) rectangle (\Kval,2.7+\Yshift);
+\fill[unknownH] (\Kval,2.2+\Yshift) -- (\Xmax,2.2+\Yshift) -- (\Xtip,2.45+\Yshift) -- (\Xmax,2.7+\Yshift) -- (\Kval,2.7+\Yshift) -- cycle;
+\draw (0,2.2+\Yshift) -- (\Xmax,2.2+\Yshift) -- (\Xtip,2.45+\Yshift) -- (\Xmax,2.7+\Yshift) -- (0,2.7+\Yshift) -- cycle;
+\node[left,inner sep=9pt] at (0,2.45+\Yshift) {Szeg\H{o} 1975~\cite{szego}};
+\node at (1.14,2.45+\Yshift) {$h \ge 0.5289\ldots$ \ (still open)};
+\fill[failsH] (0,1.1+\Yshift) rectangle (\Kval,1.6+\Yshift);
+\fill[unknownH] (\Kval,1.1+\Yshift) -- (\Xmax,1.1+\Yshift) -- (\Xtip,1.35+\Yshift) -- (\Xmax,1.6+\Yshift) -- (\Kval,1.6+\Yshift) -- cycle;
+\draw (0,1.1+\Yshift) -- (\Xmax,1.1+\Yshift) -- (\Xtip,1.35+\Yshift) -- (\Xmax,1.6+\Yshift) -- (0,1.6+\Yshift) -- cycle;
+\node[left,inner sep=9pt] at (0,1.35+\Yshift) {Hayman--Lingham, 2018 draft~\cite{hl}};
+\node at (1.14,1.35+\Yshift) {$h \ge 0.5289\ldots$ \ (no progress reported)};
+\fill[failsH] (0,0+\Yshift) -- (\Xmax,0+\Yshift) -- (\Xtip,0.25+\Yshift) -- (\Xmax,0.5+\Yshift) -- (0,0.5+\Yshift) -- cycle;
+\draw (0,0+\Yshift) -- (\Xmax,0+\Yshift) -- (\Xtip,0.25+\Yshift) -- (\Xmax,0.5+\Yshift) -- (0,0.5+\Yshift) -- cycle;
+\ifexpanded
+\node[left,inner sep=9pt] at (0,0.25+\Yshift) {\textbf{This paper} (all pairs)};
+\else
+\node[left,inner sep=9pt] at (0,0.25+\Yshift) {\textbf{This paper}};
+\fi
+\node[text=white, right, inner sep=9pt] at (\Hval,0.25+\Yshift) {\hypersetup{linkcolor=white}$h = 0.90366\ldots$ (Theorem~\ref{thm:main})};
+\ifexpanded
+\draw[densely dashed, line width=0.8pt] (\Hval,-0.35) -- (\Hval,0+\Yshift);
+\draw[densely dashed, line width=0.8pt] (\Hzeroval,-0.35) -- (\Hzeroval,0);
+\fill[failsH] (0,0) -- (\Xmax,0) -- (\Xtip,0.25) -- (\Xmax,0.5) -- (0,0.5) -- cycle;
+\draw (0,0) -- (\Xmax,0) -- (\Xtip,0.25) -- (\Xmax,0.5) -- (0,0.5) -- cycle;
+\node[left,inner sep=9pt] at (0,0.25) {\textbf{This paper} ($(n,m)\neq(2,3)$)};
+\node[text=white, right, inner sep=9pt] at (\Hzeroval,0.25) {\hypersetup{linkcolor=white}$h_0 = 0.87004\ldots$ (Theorem~\ref{thm:second})};
+\else
+\draw[densely dashed, line width=0.8pt] (\Hval,-0.35) -- (\Hval,0);
+\fi
+\draw[line width=1.8pt] (\Kval,-0.35) -- (\Kval,3.92+\Yshift);
+\filldraw[fill=white, draw=black, line width=1.0pt] (\Hval,0.25+\Yshift) circle (5.8pt);
+\filldraw[fill=holdsH, draw=black, line width=0.7pt] (\Hval,0.25+\Yshift) circle (4.2pt);
+\ifexpanded
+\filldraw[fill=white, draw=black, line width=1.0pt] (\Hzeroval,0.25) circle (5.8pt);
+\filldraw[fill=holdsH, draw=black, line width=0.7pt] (\Hzeroval,0.25) circle (4.2pt);
+\fi
+\draw[->,>=stealth,thick] (0,-0.35) -- (\Xtip,-0.35);
+\foreach \x/\lbl in {0/$0$, 0.5/$0.5$, 1/$1$, 1.5/$1.5$} {
+  \draw (\x,-0.28) -- (\x,-0.42);
+  \node[anchor=base] at (\x,-0.72) {\lbl};
+}
+\draw (\Hval,-0.28) -- (\Hval,-0.42);
+\ifexpanded
+\draw (\Hzeroval,-0.28) -- (\Hzeroval,-0.42);
+\node[anchor=base east, inner sep=1pt] at (\Hzeroval,-0.72) {$h_0$};
+\node[anchor=base west, inner sep=1pt] at (\Hval,-0.72) {$h$};
+\else
+\node[anchor=base] at (\Hval,-0.72) {$h$};
+\fi
+\node[below, font=\footnotesize] at (0.93,-0.86) {Candidate value of the least half-width};
+\end{tikzpicture}
+\caption{What is known about the least strip half-width $h$ of the quadrinomial family $F_{n,m}(z)=1+2z+aH_n(z)+bH_m(z)$ ($2\le n<m$, $a,b\in\C$), to scale. In each row the red parts are excluded as the least half-width, and the grey part is where the least half-width may still lie; the pointed bars continue without bound. The black vertical line marks Schmeisser's 1971 trinomial lower bound $K=0.52891952\ldots$ (the case $b=0$); no finite upper bound was known. Szeg\H{o}~\cite{szego} recorded the quadrinomial problem as open in 1975, and the 2018 draft of Hayman and Lingham~\cite{hl} still reported ``No progress on this problem has been reported to us.'' Theorem~\ref{thm:main} shrinks the unbounded grey region to the single point $h=0.903669747226\ldots$ (green dot), so every closed strip $|\Imag z|\le C$ with $C\ge h$ contains a zero of every $F_{n,m}$.\ifexpanded{} Excluding the extremal index pair $(2,3)$, Theorem~\ref{thm:second} pins down the second sharp threshold $h_0=0.87004537354988\ldots$ (bottom row, green dot), attained only by two conjugate $(3,5)$ quintics.\fi}\label{fig:guarantee}
+\end{figure}
+
+\needspace{11\baselineskip}
+\begin{theorem}\label{thm:main}
+Every $F_{n,m}$ has a zero in the closed strip $|\Imag z|\le h$, where
+\[
+ h=\frac{\sqrt3}{2}\cosh\!\left(\frac{\log(1+\sqrt2)}3\right)
+ =0.903669747226\ldots .
+\]
+The constant $h$ is sharp. Exactly two of the polynomials
+$F_{n,m}$ have no zero in the open strip $|\Imag z|<h$, namely the cubic
+\[
+ F_{2,3}(z)=8b\,\bigl(z+\tfrac12-W\bigr)^3,\qquad
+ b=(12W^2-12W+9)^{-1},\quad a=(3-6W)b,
+\]
+and the cubic with the conjugate coefficients $\bar a,\bar b$. Here
+$W=u+ih$, and $u$ is the positive solution of $32u^3+6u=1$, so that
+$h^2=3/4+3u^2$; equivalently, $W$ is the zero of $4w^3+3w+1$ in the
+upper half-plane.
+\end{theorem}
+
+Thus the answer to Tur\'an's question is yes. This answer alone,
+without the value of the constant, follows from
+Proposition~\ref{prop:disk}, which uses no computation. As with
+trinomials, the extremal polynomials are cubics. All three zeros of an extremal cubic lie
+at one point, at distance $h$ from the real axis.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.21\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{The family $F_{n,m}$} & \textbf{Before this paper} & \textbf{This paper}\\ \midrule
+Does one strip contain a zero of every $F_{n,m}$? &
+Open: Tur\'an's question \mbox{\cite[Problem~4.6]{hl}}. &
+Yes, without computation \mbox{(Proposition~\ref{prop:disk})}.\\[3pt]
+The least half-width &
+At least $K=0.52891952\ldots$, because $b=0$ is allowed and
+Schmeisser's cubic trinomials attain $K$~\cite{gs}. &
+Exactly $h=0.903669747226\ldots$\\[3pt]
+The polynomials that attain it &
+Not known. &
+Exactly two conjugate cubics, each with a triple zero.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For a nonconstant polynomial $F$ let
+\[
+ \Ht(F)=\min_{F(\zeta)=0}|\Imag\zeta|
+\]
+be the distance from the real axis to the nearest zero of $F$. We call
+$|\Imag\zeta|$ the \emph{height} of a zero $\zeta$, and $\Ht(F)$ the
+height of $F$. Theorem~\ref{thm:main} says that the largest value of $\Ht(F_{n,m})$ is
+$h$ and that it is attained only for the index pair $(2,3)$. For the
+uniqueness statement we prove that every other pair stays below $9/10$.
+
+\begin{proposition}\label{prop:gap}
+For every index pair $(n,m)\ne(2,3)$ and all $a,b\in\C$ we have
+$\Ht(F_{n,m})<9/10$. Moreover, $\Ht(F_{n,m})<87/100$ for every pair
+outside $\{(2,3),(3,5)\}$.
+\end{proposition}
+
+\QuinticPlace{} shows that the largest height among the pairs other than
+$(2,3)$ is the real algebraic number $h_0=0.87004537354988\ldots$ of
+degree $114$, and it is attained by exactly two conjugate quintics with
+the index pair $(3,5)$. Theorem~\ref{thm:main} does not use
+this.
+
+\paragraph{Plan of the proofs, and the part played by computation.}
+Section~\ref{sec:exist} proves, by compactness and without computation,
+that one disk $|z|<R$ contains a zero of every $F_{n,m}$
+(Proposition~\ref{prop:disk}). This already answers the existence part
+of Tur\'an's question, but it gives no value of $R$. For the pair $(2,3)$ the polynomial has
+degree at most three, and Section~\ref{sec:cubic} proves by hand that
+$\Ht(F_{2,3})\le h$, with equality only for the two cubics of
+Theorem~\ref{thm:main}. Section~\ref{sec:gap} proves
+Proposition~\ref{prop:gap} in three ranges. For $m\ge450$ we use analytic
+estimates; one of them (Lemma~\ref{app:tailA:rect}) uses a finite
+certificate for the trinomials with $4\le n\le79$. For $7\le m\le449$,
+exact certificates cover all $100{,}118$ pairs. For the nine pairs with
+$m\le6$ other than $(2,3)$, five have written proofs (four with steps in
+exact arithmetic), and four have certificates.
+Since $9/10<h$, Theorem~\ref{thm:main} follows.
+
+Thus Proposition~\ref{prop:disk} and the case $(2,3)$ of
+Theorem~\ref{thm:main} are proved by hand. Proposition~\ref{prop:gap},
+and through it the rest of Theorem~\ref{thm:main}, also uses exact
+computations, recorded in the supplement~\cite{records}. It holds the
+certificates, their input data and the programs that check them; its
+file READ\_FIRST lists, for each computed statement, the records that
+prove it.
+Section~\ref{sec:gap} states what each kind of certificate asserts and
+why it suffices. The analytic estimates are proved in this paper; the
+longer proofs are in the Appendix.
+
+\section{Existence: one disk contains a zero of every \texorpdfstring{$F_{n,m}$}{F(n,m)}}\label{sec:exist}
+
+\begin{proposition}\label{prop:disk}
+There is a radius $R$ such that every $F_{n,m}$ has a zero in the disk
+$|z|<R$. In particular every $F_{n,m}$ has a zero in the strip
+$|\Imag z|<R$.
+\end{proposition}
+
+
+\begin{proof}
+Since $1+2z=H_0+H_1$, every polynomial of the family is a sum of at most
+four Hermite terms $cH_k$ with $c\ne0$. We call these terms its
+\emph{slots}; two of them are $H_0$ and $H_1$. Throughout the proof we
+pass to subsequences without further comment.
+
+Suppose that no radius $R$ has the stated property. Then there are
+polynomials $f_j$ of the family such that $f_j$ has no zero in
+$|z|<R_j$, where $R_j\to\infty$. We may assume that the number of slots
+of $f_j$ does not depend on $j$, and that the index $k_{v,j}$ of each
+slot $v$ is either independent of $j$ or tends to infinity with $j$.
+
+We use the operator $T=\partial_z^2-2z\partial_z$, for which
+$TH_k=-2kH_k$. Write $\lambda_{v,j}=2k_{v,j}$. For $\lambda>0$ the
+operator $1+T/\lambda$ multiplies $H_k$ by $1-2k/\lambda$: it removes
+the Hermite term with $2k=\lambda$ and multiplies every other Hermite
+term by a nonzero number. We call a product of such operators a
+\emph{filter}.
+
+\emph{The main step.} Let $f_j$ be sums of a fixed number $s\le4$ of
+slots, among them $H_0$ and $H_1$ with arbitrary nonzero coefficients.
+Assume that for every $R$ the polynomial $f_j$ has no zero in $|z|\le R$
+once $j$ is large, and that the largest index tends to infinity. Put
+\[
+ \Lambda_j=\max_v\lambda_{v,j},\qquad \Omega_j=\sqrt{\Lambda_j},\qquad
+ \gamma_v=\lim_{j\to\infty}\lambda_{v,j}/\Lambda_j\in[0,1],
+\]
+and form the filter
+\[
+ \Theta_j=\prod_{\gamma_v>0}(1+T/\lambda_{v,j}).
+\]
+It removes the slots with $\gamma_v>0$. A slot $v$ with $\gamma_v=0$ is
+multiplied by $\prod_{\gamma_{v'}>0}(1-\lambda_{v,j}/\lambda_{v',j})$,
+which tends to one.
+\emph{We claim that for every $R$ the polynomial $\Theta_jf_j$ has no zero in
+$|z|\le R$ once $j$ is large.} The coefficients of the slots of $f_j$ can
+have arbitrarily different sizes, so the two polynomials cannot be
+compared term by term. Instead we show that $\Theta_jf_j/f_j\to1$ uniformly
+on every circle $|z|=R$; the claim then follows from Rouch\'e's theorem.
+
+\emph{Step 1 (a growth bound).} Each operator $T+\lambda_{v,j}$
+annihilates its own slot, and these operators commute. Hence
+\begin{equation}\label{eq:ode}
+ \prod_v\Bigl(\frac{T}{\Omega_j^2}+\frac{\lambda_{v,j}}{\Lambda_j}\Bigr)f_j=0 .
+\end{equation}
+With $D=\Omega_j^{-1}\partial_z$ we have $T/\Omega_j^2=D^2-(2z/\Omega_j)D$, so
+\eqref{eq:ode} is a linear differential equation which is monic of order
+$2s\le8$ in $D$. Expand the product in \eqref{eq:ode} and move each $D$
+to the right of the factors $-2z/\Omega_j$; each move adds the term
+$D(-2z/\Omega_j)=-2/\Omega_j^2$. So the coefficients are polynomials in
+$z/\Omega_j$, $1/\Omega_j^2$ and the numbers $\lambda_{v,j}/\Lambda_j\in[0,1]$,
+and they stay bounded on each fixed disk. Multiply $f_j$ by a constant so that the largest
+of the numbers $|f_j^{(\ell)}(0)|/\Omega_j^\ell$, $0\le\ell<2s$, equals one.
+Such a constant exists, because a solution of \eqref{eq:ode} whose
+derivatives of order less than $2s$ all vanish at the origin is
+identically zero. The vector $(f_j,Df_j,\dots,D^{2s-1}f_j)$ satisfies a
+first-order linear system whose coefficients are $O(\Omega_j)$ on each fixed
+disk. Integrating along radii (Gronwall's inequality) yields
+\[
+ |f_j(z)|\le\exp(C_R\Omega_j)\qquad(|z|\le R),
+\]
+with a constant $C_R$ that depends only on $R$ and $s$.
+In the other direction, some $\ell<2s$ has
+$|f_j^{(\ell)}(0)|=\Omega_j^\ell\ge1$ once $\Omega_j\ge1$, and Cauchy's estimate
+gives $\sup_{|z|\le1}|f_j(z)|\ge1/(2s-1)!$.
+
+\emph{Step 2 (a harmonic limit).} For large $j$ the function
+$u_j=\Omega_j^{-1}\log|f_j|$ is harmonic on $|z|<R$, and $u_j\le C_R$ there by
+Step~1. By the last estimate of Step~1 the supremum of $u_j$ over the
+unit disk is at least $-\Omega_j^{-1}\log(2s-1)!$, which tends to zero.
+Harnack's inequality for the positive harmonic functions $C_R-u_j$ now
+shows that the $u_j$ are bounded on every compact subset of $|z|<R$.
+Hence a diagonal subsequence converges, locally uniformly in the plane,
+to a harmonic function $u$.
+
+\emph{Step 3 (the limit is symmetric).} We show that $u(\bar z)=u(z)$,
+although the coefficients of $f_j$ may be complex. The operator
+\[
+ \prod_{v'\ne v}\frac{T+\lambda_{v',j}}{\lambda_{v',j}-\lambda_{v,j}}
+\]
+maps $f_j$ to its slot $v$. The differences
+$|\lambda_{v',j}-\lambda_{v,j}|$ are at least two. By Cauchy's estimate,
+the value of this operator applied to $f_j$ at a point $z$ is bounded by
+the supremum of $|f_j|$ on the disk $|w-z|\le\epsilon$, times a fixed
+power of $1+\Lambda_j$ and a constant depending on $z$ and $\epsilon$.
+Each slot has the same modulus at $z$ and at $\bar z$, because $H_k$ has
+real coefficients. Summing over the slots, taking logarithms, dividing
+by $\Omega_j$, letting $j\to\infty$ and using $\log(1+\Lambda_j)/\Omega_j\to0$ gives
+$u(\bar z)\le\sup_{|w-z|\le\epsilon}u(w)$. Now
+let $\epsilon\to0$ and interchange $z$ and $\bar z$.
+
+\emph{Step 4 (the limit is constant).} Put $\Phi=u_x-iu_y$, an entire
+function. Derivatives of harmonic functions converge with the functions, so
+$f_j'/(\Omega_jf_j)=(\partial_x-i\partial_y)u_j\to\Phi$ locally uniformly. By induction
+\[
+ \frac{f_j^{(k)}}{\Omega_j^kf_j}\to\Phi^k\qquad(k\ge1),
+\]
+locally uniformly: the derivative of the quotient for $k$, divided by
+$\Omega_j$, tends to zero, and it differs from the quotient for $k+1$ by the
+product of the quotient for $k$ with $f_j'/(\Omega_jf_j)$. Dividing
+\eqref{eq:ode} by $f_j$ and letting $j\to\infty$ (the terms with a factor
+$z/\Omega_j$ or $1/\Omega_j^2$ tend to zero, since the quotients
+$D^kf_j/f_j$ converge) gives
+\[
+ \prod_v(\Phi^2+\gamma_v)=0 .
+\]
+On the real axis $\Phi$ is real, by Step~3, and every $\gamma_v$ is
+nonnegative. Hence $\Phi$ vanishes on the real axis, and therefore
+everywhere.
+
+\emph{Step 5 (proof of the claim).} By Step~4, for every fixed $k\ge1$
+the quotient $(T/\Omega_j^2)^kf_j/f_j$ tends to zero locally uniformly. For
+the slots $v$ with $\gamma_v>0$ the numbers $\Omega_j^2/\lambda_{v,j}$ stay bounded.
+Expanding the product $\Theta_j$ therefore gives $\Theta_jf_j/f_j\to1$ uniformly
+on each circle $|z|=R$, and Rouch\'e's theorem shows that $\Theta_jf_j$, like
+$f_j$, has no zero in $|z|\le R$ once $j$ is large. This proves the
+claim.
+
+\emph{End of the proof.} The polynomials $\Theta_jf_j$ again satisfy the
+assumptions of the main step, with fewer slots, unless all their indices
+are bounded. We apply the main step again in the first case. Since
+there are at most two slots besides $H_0$ and $H_1$, after at most two
+applications we reach polynomials $g_j$ with the following properties:
+all indices of $g_j$ are independent of $j$; for every $R$ the polynomial
+$g_j$ has no zero in $|z|\le R$ once $j$ is large; and, up to a common
+constant factor, the coefficients of $H_0$ and $H_1$ in $g_j$ tend to
+one. (If the indices of the $f_j$ were bounded from the start, take
+$g_j=f_j$.) Remove the common constant factor, and let $\tilde g_j$ be
+$g_j$ divided by its Hermite coefficient of largest modulus. A
+subsequence of the $\tilde g_j$ converges to a polynomial $g$. If the
+Hermite coefficients of $g_j$ in the slots other than $H_0$ and $H_1$
+stay bounded along a subsequence, then the coefficient of $H_1$ in $g$
+is not zero, as that of $H_1$ in $g_j$ tends to one. Otherwise the coefficients of $H_0$ and $H_1$ in $g$
+vanish, and the coefficient of at least one $H_k$ with $k\ge2$ in the
+Hermite expansion of $g$ has modulus one. In both cases $g$ is not constant, so it has a
+zero. By Hurwitz's theorem $\tilde g_j$, and so $g_j$, has a zero near
+it for all large $j$, a contradiction.
+\end{proof}
+
+\section{The cubic case and the constant \texorpdfstring{$h$}{h}}\label{sec:cubic}
+We prove the case $(2,3)$ of Theorem~\ref{thm:main}: $\Ht(F_{2,3})\le h$,
+with equality exactly for the two cubics given there. Throughout this
+section $u$ is the positive solution of $32u^3+6u=1$, and
+$h=\sqrt{3/4+3u^2}$ and $W=u+ih$, as in Theorem~\ref{thm:main}.
+
+\begin{lemma}\label{lem:W}
+The zeros of $4w^3+3w+1$ are $-2u$, $W$ and $\overline W$. Moreover
+$0<u<1/6$, $|W|^2=1/(8u)$, and
+$h=(\sqrt3/2)\cosh\bigl(\tfrac13\log(1+\sqrt2)\bigr)$.
+\end{lemma}
+\begin{proof}
+The number $-2u$ is a zero by the definition of $u$, and $6u<1$. The
+polynomial is increasing on the real axis, so its other two zeros are
+conjugate, say $w_1$ and $\bar w_1$ with $\Imag w_1>0$. The
+three zeros have sum $0$, sum of products of pairs $3/4$ and product
+$-1/4$. Hence $\Real w_1=u$, $|w_1|^2=3/4+4u^2$ and
+$|w_1|^2=1/(8u)$. The first two relations give
+$(\Imag w_1)^2=3/4+3u^2=h^2$, so $w_1=W$. Finally write
+$2u=\sinh t$ with $t>0$. Then $\sinh3t=4\sinh^3t+3\sinh t=1$, so
+$t=\tfrac13\log(1+\sqrt2)$, and $h^2=\tfrac34(1+\sinh^2t)=\tfrac34\cosh^2t$.
+\end{proof}
+
+\paragraph{A relation between the zeros.}
+Put $w=z+1/2$; this does not change imaginary parts. In the variable $w$,
+\[
+ F_{2,3}=2w+a(4w^2-4w-1)+b(8w^3-12w^2-6w+5).
+\]
+If $a=b=0$ the only zero is real. If $b=0$ and $a\ne0$, the two zeros
+have product $-1/4$, so one of them has modulus at most $1/2$, and
+$\Ht(F_{2,3})\le1/2<h$. Let $b\ne0$, and divide by $8b$. The resulting
+polynomial $w^3+Aw^2+Bw+C$ has $A+4C=1$. In terms of its zeros $x,y,v$
+this reads
+\begin{equation}\label{eq:cubicroots}
+ 4xyv+x+y+v+1=0.
+\end{equation}
+By Lemma~\ref{lem:W} the triple $x=y=v=W$ satisfies
+\eqref{eq:cubicroots}. It comes from a polynomial of our family:
+comparing the coefficients of $8b(w-W)^3$ with the display above gives
+$a=(3-6W)b$ and $b\,(12W^2-12W+9)=1$, and then the constant terms agree
+by Lemma~\ref{lem:W}. The number $12W^2-12W+9$ is not zero, because both
+zeros of $12w^2-12w+9$ have real part $1/2$, while $\Real W=u<1/6$.
+This is the first cubic of Theorem~\ref{thm:main}; its only zero is
+$z=W-1/2$, of height $h$. Conjugating $a$ and $b$ gives the second one.
+No other $F_{2,3}$ has the triple zero $w=W$, or $w=\overline W$: a monic
+cubic is determined by its zeros, and $a,b$ by the comparison of
+coefficients just made. If $\Ht(F_{2,3})\ge h$ and
+$b\ne0$, the three zeros $x,y,v$ satisfy the hypotheses of the next
+proposition; so the case $(2,3)$ of Theorem~\ref{thm:main} follows from
+it.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.78\linewidth]{figures/cubic.pdf}
+\caption{The two extremal cubics of Theorem~\ref{thm:main}. Each panel
+shows all three zeros of one of them, at a single point. The dashed
+lines $|\Imag z|=h$ bound the sharp closed strip.}\label{fig:cubic}
+\end{figure}
+
+\begin{proposition}\label{prop:cubic}
+Let $x,y,v$ be complex numbers that satisfy \eqref{eq:cubicroots} and
+have $|\Imag x|,|\Imag y|,|\Imag v|\ge h$. Then $x=y=v=W$ or
+$x=y=v=\overline W$.
+\end{proposition}
+
+\emph{Reduction.} Two of the three numbers lie on the same side of the
+real axis. Since
+\eqref{eq:cubicroots} has real coefficients, we may conjugate all three
+and rename them, and so assume that $\Imag x\ge h$ and $\Imag y\ge h$.
+We must show that $x=y=v=W$. The proof has two steps: first $x$ and $y$
+are replaced by one double zero, without leaving the half-plane
+$\Imag w\ge h$; then the third zero is a function of the double zero
+alone, and it is studied on the boundary of that half-plane.
+
+\begin{lemma}\label{lem:merge}
+Let $x,y,v$ satisfy \eqref{eq:cubicroots}, with $\Imag x\ge h$ and
+$\Imag y\ge h$. Then $v\ne0$, and with $\tau=-1/(4v)$ there is a number
+$w$ such that
+\[
+ (w-\tau)^2=(x-\tau)(y-\tau),\qquad \Imag w\ge h ,
+\]
+and the triple $w,w,v$ satisfies \eqref{eq:cubicroots}. If $\Imag\tau<h$
+and $\Imag w=h$, then $x=y=w$.
+\end{lemma}
+\begin{proof}
+If $v=0$, then \eqref{eq:cubicroots} gives $x+y=-1$, which is impossible
+because $\Imag(x+y)\ge2h$. For fixed $v\ne0$, relation
+\eqref{eq:cubicroots}, divided by $4v$, says that
+$(x-\tau)(y-\tau)=\tau^2-(v+1)/(4v)$, a number depending only on $v$. So $w,w,v$ satisfies \eqref{eq:cubicroots} for
+both solutions $w=\tau\pm\sigma$ of $(w-\tau)^2=(x-\tau)(y-\tau)$. If
+$\Imag\tau\ge h$, one of the two has $\Imag w\ge h$. Let
+$\Imag\tau<h$, and put $U=x-\tau$, $V=y-\tau$, so that $\sigma^2=UV$
+and $\Imag U,\Imag V\ge h-\Imag\tau>0$. The Cauchy--Schwarz inequality
+in the real plane gives $|U||V|\ge\Real U\,\Real V+\Imag U\,\Imag V$, hence
+\[
+ (\Imag\sigma)^2=\frac{|U||V|-\Real(UV)}2\ \ge\ \Imag U\,\Imag V
+ \ \ge\ (h-\Imag\tau)^2 .
+\]
+Choose the sign of $\sigma$ so that $\Imag\sigma>0$. Then
+$\Imag w=\Imag\tau+\Imag\sigma\ge h$.
+
+Suppose in addition that $\Imag w=h$. Then both inequalities in the last
+display are equalities. The second shows that
+$\Imag U=\Imag V=h-\Imag\tau$. The first shows that $U$ and $V$, as
+vectors in the real plane, point in the same direction. Hence $U=V$,
+that is, $x=y$. Then $w$ is $x$ or its reflection $2\tau-x$, and the
+reflection has imaginary part $2\Imag\tau-\Imag x<h$. So $w=x$.
+\end{proof}
+
+\begin{lemma}\label{lem:third}
+The function $f(w)=-(2w+1)/(4w^2+1)$ is analytic in the half-plane
+$\Imag w\ge h$ and satisfies $|\Imag f(w)|\le h$ there. Equality holds
+only at $w=W$, where $f(W)=W$.
+\end{lemma}
+\begin{proof}
+The poles $\pm i/2$ of $f$ lie outside the half-plane, since $h>1/2$.
+On its boundary write $w=s+ih$ with $s$ real. A direct expansion gives
+\[
+ |4w^2+1|^2\,\bigl(h\mp\Imag f(w)\bigr)=h\,q_\mp(s),
+\]
+where
+\[
+ q_-(s)=16(s^2+h^2)^2-16h^2-8s+3,\qquad
+ q_+(s)=16(s^2+h^2)^2+16s^2+8s-1 .
+\]
+The polynomial $q_-$ is strictly convex. Its derivative
+$64s(s^2+h^2)-8$ vanishes at $s=u$, because $u^2+h^2=|W|^2=1/(8u)$ by
+Lemma~\ref{lem:W}. Since $4W^3+3W+1=0$ we have $f(W)=W$, so
+$\Imag f(W)=h$ and $q_-(u)=0$. Thus $q_-(s)>0$ for $s\ne u$. Also
+$q_+(s)\ge16h^4-2>0$, because $16s^2+8s-1\ge-2$ and $h^4>1/8$. So on the
+boundary line $-h<\Imag f\le h$, with equality on the right only at
+$w=W$.
+
+The harmonic function $\Imag f$ tends to zero at infinity. Applying the
+maximum principle to $\pm\Imag f$ on large half-disks gives
+$|\Imag f|\le h$ in the half-plane, and by the strong maximum principle
+the values $\pm h$ are not taken at an interior point.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:cubic}]
+Let $\Imag x,\Imag y\ge h$ and $|\Imag v|\ge h$, as arranged above, and
+let $w$ and $\tau$ be as in Lemma~\ref{lem:merge}. Since $w,w,v$ satisfies
+\eqref{eq:cubicroots} and $4w^2+1\ne0$, solving \eqref{eq:cubicroots}
+for $v$ gives $v=f(w)$.
+Lemma~\ref{lem:third} gives $|\Imag v|\le h$. Hence $|\Imag v|=h$, and
+by the same lemma $w=W$ and $v=W$. Now $\tau=-1/(4W)$ has imaginary part
+$h/(4|W|^2)=2uh<h$, and $\Imag w=h$. The last statement of
+Lemma~\ref{lem:merge} gives $x=y=w=W$.
+\end{proof}
+
+\section{Excluding all other index pairs}\label{sec:gap}
+We prove Proposition~\ref{prop:gap} in three parts: $m\ge450$,
+$7\le m\le449$, and $m\le6$; Figure~\ref{fig:pairs} shows which method
+bounds each pair. We write $F$
+with $\psi_j=H_j/\sqrt{2^j j!}$ in place of $H_j$; since $\psi_j$ is a
+positive multiple of $H_j$, this only rescales $a$ and $b$.
+
+\begin{figure}[!tb]
+\centering\includegraphics[width=.98\linewidth]{figures/pairs.pdf}
+\caption{The index pairs $(n,m)$, $2\le n<m$, and the method that bounds
+the height for each. The pair $(2,3)$, marked by a star, is the only pair
+whose height reaches $h$ (Section~\ref{sec:cubic}). Every other pair has height less
+than $9/10$ (Proposition~\ref{prop:gap}); for $m\ge450$ by
+Lemma~\ref{lem:tail}. In the legend, (a)--(d) are the four kinds of
+certificate of Section~\ref{sec:gap} (under ``The indices $7\le m\le449$''),
+and the three-chart certificates are described under ``The indices
+$m\le6$''. Left: the pairs with $m\le30$. Right: all pairs.}\label{fig:pairs}
+\end{figure}
+
+\paragraph{The indices $m\ge450$.}
+\begin{lemma}\label{lem:tail}
+If $m\ge450$, then $\Ht(F_{n,m})<87/100$ for every $n<m$ and all $a,b$.
+\end{lemma}
+\begin{proof}
+Suppose that $m\ge450$ and that $F=1+2z+a\psi_n+b\psi_m$ has no zero in
+the open strip $|\Imag z|<0.87$. We derive a contradiction, in two
+cases.
+
+\emph{Case $n\le m/2$.} On a small circle about a real zero of $\psi_m$
+far from the origin, both $\psi_n$ and $1+2z$ are much smaller than $\psi_m$; so $b$
+must be very small, or $F$ would have a zero inside that circle (Steps 1--3). But at
+a zero $c$ of the trinomial $1+2z+a\psi_n$ near the origin we have
+$F(c)=b\,\psi_m(c)$, and this number cannot be so small, because all
+zeros of $F$ stay away from $c$ (Step 4).
+
+\emph{Step 1: a lower bound for $\psi_m$ on a circle.} Put
+$\phi_m(z)=e^{-z^2/2}\psi_m(z)$, so that
+$\phi_m''+(2m+1-z^2)\phi_m=0$. On the real interval
+$[\sqrt{9m/5},\sqrt{9m/5}+3\pi/\sqrt m]$ the coefficient $2m+1-t^2$
+exceeds $0.14m$, and Sturm's comparison theorem supplies a zero $x$ of
+$\phi_m$, that is, of $\psi_m$, in this interval. On $[0,x]$ the
+function
+\[
+ \phi_m(t)^2+\frac{\phi_m'(t)^2}{2m+1-t^2}
+\]
+is nondecreasing, since its derivative is
+$2t\,\phi_m'(t)^2/(2m+1-t^2)^2$, and its value at $t=0$ is at least
+$1/(2m+2)$, because $\psi_m(0)^2=\binom{m}{m/2}2^{-m}\ge1/(m+1)$ for
+even $m$ and $\psi_m'(0)=\sqrt{2m}\,\psi_{m-1}(0)$ for odd $m$. At $t=x$,
+where $\phi_m(x)=0$, this gives
+$\phi_m'(x)^2\ge(2m+1-x^2)/(2m+2)>0.14m/(2m+2)$, so
+$|\phi_m'(x)|>0.26$ (as $m\ge450$). On
+$[x-1/\sqrt m,x+1/\sqrt m]$ the coefficient $2m+1-t^2$ is at most $m/4$,
+and Sturm's comparison theorem, applied with the solution of
+$y''+(m/4)y=0$ that has the same value and slope at $x$, gives
+$|\phi_m(x\pm1/\sqrt m)|\ge|\phi_m'(x)|\sin(1/2)/(\sqrt m/2)>1/(5\sqrt m)$. Finally, if $p$ is a polynomial
+with only real zeros, then the minimum of $|e^{-z^2/2}p(z)|$ on a circle
+centered on the real axis is attained at one of the two real points of
+the circle: as functions of the cosine of the polar angle, the
+logarithm of each factor $|z-s|$ with $s$ real is concave, and so is
+the logarithm of $|e^{-z^2/2}|$. Therefore
+\[
+ |\phi_m(z)|>\frac1{5\sqrt m}\qquad\text{on the circle }
+ \Gamma:\ |z-x|=1/\sqrt m .
+\]
+
+\emph{Step 2: $\psi_n$ and $1+2z$ are small on $\Gamma$.} For
+$z=X+iY$, Mehler's formula with parameter $1/5$ gives
+(Lemma~\ref{app:tailA:mehler})
+\[
+ |\psi_n(z)|e^{-X^2/2}
+ \le (1-1/25)^{-1/4}
+ \exp\{-X^2/3+Y^2/4+(n/2)\log5\}.
+\]
+On $\Gamma$ we have $X^2-Y^2\ge1.8m-2.7$ and $|Y|\le1/\sqrt m$, and
+$|\psi_m|=e^{(X^2-Y^2)/2}|\phi_m|$. Together
+with Step~1, $n\le m/2$ and $0.6-\tfrac14\log5>0.197$, this gives
+\[
+ |\psi_n|<20\sqrt m\,e^{-0.197m}\,|\psi_m|,\qquad
+ |1+2z|<20\sqrt m\,e^{-0.197m}\,|\psi_m|\qquad\text{on }\Gamma .
+\]
+For the second inequality note that $|1+2z|\le2.8\sqrt m$ on $\Gamma$,
+so that $|1+2z|<55m\,e^{-0.9m}|\psi_m|$ there, which is stronger.
+
+\emph{Step 3: $b$ is small.} If
+$|b|>20\sqrt m\,e^{-0.197m}(1+|a|)$, then
+$|b\psi_m|>|1+2z|+|a\psi_n|$ on $\Gamma$ by Step~2. By Rouch\'e's
+theorem $F$ then has as many zeros inside $\Gamma$ as $b\psi_m$, which
+has the zero $x$. But $\Gamma$ lies in the strip $|\Imag z|<0.87$.
+Hence
+\begin{equation}\label{eq:bsmall}
+ |b|\le20\sqrt m\,e^{-0.197m}(1+|a|).
+\end{equation}
+
+\emph{Step 4: $b$ is not small.} The trinomial $1+2z+a\psi_n$ has a
+zero $c$ with $|\Real c|\le2$ and $|\Imag c|<0.76$, by Lemma~\ref{app:tailA:rect}. At this point
+$F(c)=b\,\psi_m(c)$. Every zero of $F$ is at distance greater than
+$0.11$ from $c$, because $|\Imag c|<0.76$ and $F$ has no zero in
+$|\Imag z|<0.87$. Since $F$ has degree at most $m$, this gives
+$|F^{(\ell)}(c)/F(c)|\le(100m/11)^\ell$ for every $\ell$. Set $E_*=\partial^2/2-z\partial$ (this is $T/2$, with $T$ as in
+Section~\ref{sec:exist}) and $L_j=1+E_*/j$. Since
+$E_*\psi_j=-j\psi_j$, the operator $L_j$ annihilates $\psi_j$, and it
+multiplies $2z$ by $1-1/j$. Therefore
+\[
+ (L_nL_mF)'=2(1-1/n)(1-1/m),\qquad
+ L_mF=L_m(1+2z)+a\,(1-n/m)\,\psi_n .
+\]
+The left sides are combinations of derivatives of $F$ of order at most
+five, with polynomial coefficients. So at $c$ they are bounded by
+$|F(c)|$ times powers of $100m/11$. In this way the first identity
+bounds $1/|F(c)|$, and the second identity and its derivative bound
+$|a|\max(|\psi_n(c)|,|\psi_n'(c)|/\sqrt{2n})$ by a multiple of
+$|F(c)|$. Since $\psi_n$ and $\psi_n'$ have only real zeros, their
+moduli at $c$ are at least their moduli at the real point $\Real c$. On
+the real axis $\psi_n^2+\psi_n'^2/(2n)$ has the derivative
+$2t\,\psi_n'^2/n$, so it is smallest at $t=0$, where it is at least
+$1/(n+1)$ by the two facts used in Step~1, with $n$ in place of $m$.
+Hence the larger of $|\psi_n(c)|$ and $|\psi_n'(c)|/\sqrt{2n}$ is at
+least $1/\sqrt{2n+2}\ge1/\sqrt{m+2}$. With explicit constants, these estimates give
+(Lemma~\ref{app:tailA:recover})
+\[
+ 1+|a|<110000\,m^{9/2}\,|F(c)| .
+\]
+Finally $|\psi_m(c)|\le e^{8+0.76\sqrt{2m}}$: on the
+real interval $|t|\le2$ the function $\psi_m^2+\psi_m'^2/(2m)$ is at
+most $e^{2t^2}$, and the bound is carried from $\Real c$ to $c$ by the
+first-order system for $(\psi_m,\psi_m'/\sqrt{2m})$ along the vertical
+segment (Lemma~\ref{app:tailA:vertical}). Inserting \eqref{eq:bsmall} and the last two
+bounds in $|F(c)|=|b|\,|\psi_m(c)|$ gives
+\[
+ 1<2200000\,m^5\exp(8+0.76\sqrt{2m}-0.197m).
+\]
+The logarithm of the right side is below $-12$ at $m=450$ and decreases
+thereafter. This is a contradiction.
+
+\emph{Case $m/2\le n<m$.} Put $w_0=-1/2$, the zero of $1+2z$, and
+\[
+ U_n=\frac{a\,\psi_n}F,\qquad U_m=\frac{b\,\psi_m}F .
+\]
+These functions are analytic in the strip $|\Imag z|<0.87$, and
+$U_n(w_0)+U_m(w_0)=1$ because $1+2w_0=0$. We show that $|U_n(w_0)|<1/2$ and
+$|U_m(w_0)|<1/2$, which is absurd. The reason is that $U_j$ ($j=n$ or
+$j=m$) vanishes at the real zeros of $\psi_j$, many of which are close
+to $w_0$, while it is not too large on two horizontal lines.
+
+\emph{Step 1: a bound on the lines $|\Imag z|=y_*$, $y_*=7/11$.} \emph{The derivatives.} Let $z_0$
+lie on one of these lines, and put $\Omega=\sqrt{2m+16(\Real z_0)^2}$. The
+disk about $z_0$ of radius $7/\Omega$ has radius at most $7/30$, so it lies
+in the strip $|\Imag z|<0.87$, where $F$ has no zero. The operator $E_*$
+multiplies $1$, $z$, $\psi_n$ and $\psi_m$ by $0$, $-1$, $-n$ and $-m$,
+so that
+\[
+ E_*(E_*+1)(E_*+n)(E_*+m)F=0 .
+\]
+As in Steps~1 and~2 of the proof of Proposition~\ref{prop:disk}, this
+differential equation bounds $|F|$ on the disk in terms of the
+derivatives of $F$ at $z_0$. Cauchy's estimates bound these derivatives
+by the maximum of $|F|$ on a smaller concentric disk. Harnack's and
+Carath\'eodory's inequalities for the nonnegative harmonic function $C-\log|F|$ (with a
+suitable constant $C$) then bound the derivatives of $\log F$ at $z_0$. On the scale $1/\Omega$ of the disk (the role of $1/\Omega_j$ in
+Section~\ref{sec:exist}) the constants are absolute, and one obtains
+(Lemma~\ref{app:tailB:deriv})
+\[
+ |F^{(\ell)}(z_0)/F(z_0)|\le(11\Omega)^\ell\qquad(1\le\ell\le4).
+\]
+
+\emph{The identity.} Put $P_n=L_n(1+2z)$, $P_{nm}=L_nL_mF=1+2(1-1/n)(1-1/m)z$ and
+$\Xi=P_n/P_{nm}$; the polynomial $P_{nm}$ has no zero off the real axis.
+Then
+\[
+ (n-m)\,b\,\psi_m=(1-\Xi)(E_*+n)F-\frac{\Xi}m\,E_*(E_*+n)F ,
+\]
+because $(E_*+n)F=nP_n+(n-m)\,b\,\psi_m$, $E_*P_n=m(P_{nm}-P_n)$ and
+$E_*\psi_m=-m\psi_m$. Exchanging $n$ and $m$ gives the corresponding
+identity for $(m-n)\,a\,\psi_n$. After division by $F$ these identities
+express $U_m$ and $U_n$ through $E_*F/F$ and $E_*^2F/F$, which contain
+the quotients $F^{(\ell)}/F$ with $\ell\le4$ only. For $j\in\{n,m\}$ let
+$j'$ be the other index, put $P_m=L_m(1+2z)$ and $\Xi_j=P_{j'}/P_{nm}$,
+so that $\Xi_m=\Xi$. On the two lines $|\Xi_j-1|<5/j$. Hence
+$|U_j(z_0)|\le4200\,\Omega^4/(j(m-n))$ for $j=n$ and $j=m$
+(Lemma~\ref{app:tailB:lines}).
+
+\emph{The maximum principle.} This bound grows
+with $|\Real z_0|$. But the polynomial $(1-4iz/\sqrt{2m})^4$ has no zero
+in the strip $|\Imag z|\le y_*$, and at the point $z_0$ its modulus is at
+least $(1-4y_*/\sqrt{2m})^4\Omega^4/(4m^2)$. So the quotient of $U_j$ by this
+polynomial is bounded on the two lines by an absolute constant times
+$m^2/(j(m-n))$, and it tends to zero as $\Real z\to\pm\infty$ in the
+strip. Finally, for real $s$ the function $\tanh(\pi(z-s)/(4y_*))$ maps
+the strip $|\Imag z|<y_*$ onto the unit disk; it has modulus one on the
+two lines and vanishes only at $s$. We divide also by these functions,
+for finitely many real zeros $s$ of $\psi_j$, and apply the maximum
+principle in the strip. This gives (Lemma~\ref{app:tailB:Ubound}), for $j=n$ and $j=m$,
+\begin{equation}\label{eq:Ubound}
+ |U_j(w_0)|\le\frac{25000\,m^2}{j\,(m-n)}\prod_s
+ \Bigl|\tanh\frac{\pi(w_0-s)}{4y_*}\Bigr| ,
+\end{equation}
+where $s$ runs through the real zeros of $\psi_j$ in $[w_0-3,w_0+3]$.
+
+\emph{Step 2: the zeros of $\psi_j$ near $w_0$.} On $[w_0-3,w_0+3]$ the
+coefficient $2j+1-t^2$ is at least $2j-11.25$. By Sturm's theorem
+consecutive zeros of $\psi_j$ in this interval are at most
+$\pi/\sqrt{2j-11.25}$ apart. Pairing the zeros on the two sides of $w_0$
+and using the convexity of $\log\coth$ gives (Lemma~\ref{app:tailB:nodes})
+\[
+ -\log\prod_s\Bigl|\tanh\frac{\pi(w_0-s)}{4y_*}\Bigr|
+ >0.608\sqrt{2j-11.25}-0.315 .
+\]
+
+\emph{Step 3: comparison.} By \eqref{eq:Ubound} and Step~2 it is enough
+to show that
+\[
+ 0.608\sqrt{2j-11.25}-0.315>\log\frac{50000\,m^2}{j\,(m-n)}
+ \qquad(j=n,\ j=m).
+\]
+The case $j=m$ follows from the case $j=n$, because the left side
+increases with $j$ and the right side decreases. For $j=n$ the
+difference of the two sides is a concave function of $n$. At $n=m/2$
+the right side is $\log200000$, and at $n=m-1$ it is at most
+$\log(50200m)$. At both ends the inequality holds for $m=450$ and
+persists for larger $m$, by differentiation. Thus $|U_n(w_0)|<1/2$ and
+$|U_m(w_0)|<1/2$, a contradiction.
+\end{proof}
+
+\paragraph{The indices $7\le m\le449$.}
+There are $\sum_{m=7}^{449}(m-2)=100{,}118$ such pairs. For each of
+them the records~\cite{records} contain a \emph{certificate}: finitely
+many strict inequalities between rational numbers which together prove
+that, for all complex $a$ and $b$, the polynomial
+$F=1+2z+a\psi_n+b\psi_m$ has a zero in the open strip $|\Imag z|<87/100$.
+Below we write the inequalities for $\psi_j$; the records use other real
+multiples of $H_j$, such as $128^jH_j$ in (a), which only rescale $a$ and
+$b$, and replace irrational numbers, such as $\sqrt{2m}$, by rational
+bounds in the direction that keeps each inequality valid. The
+certificates were found by numerical search; only the exact
+inequalities enter the proof. There are four kinds of certificate,
+(a)--(d) below; the table gives the number of index pairs of each kind.
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Certificate & Index pairs\\\midrule
+(a) Circles & 96,816\\
+(b) Ratio charts & 429\\
+(c) Transfer from the trinomial, one inequality for each pair & 2,524\\
+(c) Transfer from the trinomial, square by square & 75\\
+(d) Winding rectangles (for $n=2,3$ some boxes use disks) & 274\\\midrule
+Total & 100,118\\\bottomrule
+\end{tabular}
+\end{center}
+
+All four kinds apply Rouch\'e's theorem or the argument principle on
+circles and rectangles inside the strip. They use three elementary
+facts.
+
+\emph{(i) A dominant coefficient.} Let $p$ be a polynomial, or any
+entire function, and let
+$p(\xi+\rho v)=\sum_kA_kv^k$. If $|A_\ell|>\sum_{k\ne\ell}|A_k|$ for
+some $\ell\ge1$, then $p$ has exactly $\ell$ zeros in the disk
+$|z-\xi|<\rho$, by Rouch\'e's theorem. The disk lies in the strip if
+$|\Imag\xi|+\rho<87/100$. When the coefficients of $p$ depend on
+parameters in a box, it is enough that a lower bound for $|A_\ell|$ on
+the whole closed box exceeds the sum of upper bounds for the other
+$|A_k|$.
+
+\emph{(ii) A circle about a real zero of $\psi_j$.} If $\psi_j$ has
+opposite signs at the two real points $\xi\pm\rho$ of the circle
+$|z-\xi|=\rho$, then it has a zero inside the circle, and on the circle
+$|\psi_j|$ is at least the smaller of its absolute values at these two
+points. This follows from the concavity argument in Step~1 of the proof
+of Lemma~\ref{lem:tail}, because the zeros of $\psi_j$ are real.
+
+\emph{(iii) The circle about $-1/2$.} On $|z+1/2|=\rho$ we have
+$|1+2z|=2\rho$.
+
+Suppose that $F$ has no zero in the strip, and consider a circle inside
+the strip. By Rouch\'e's theorem, if a part $P$ of $F$ has a zero inside
+the circle, then $|P|\le|F-P|$ at some point of the circle. Each certificate derives a contradiction from finitely many
+statements of this form.
+
+\emph{(a) Circles.} Each circle that is centered on the real axis and
+has radius less than $87/100$ gives one linear inequality between $|a|$
+and $|b|$. By (iii), a circle about $-1/2$ gives
+$2\rho\le|a|M_n+|b|M_m$, where $M_j$ is an upper bound for $|\psi_j|$
+on the circle. By (ii), a circle at whose two real points $\psi_n$ has
+opposite signs gives $|a|\beta\le M_0+|b|M_m$, where $\beta$ is the
+lower bound of (ii) and $M_0$ is an upper bound for $|1+2z|$; in the
+same way a circle at whose real points $\psi_m$ has opposite signs gives
+$|b|\beta\le M_0+|a|M_n$. Two
+further types apply (i) with $\ell=1$ on a disk $|z-\xi|\le\rho$ with
+real center $\xi$. There the coefficients $\delta_n$ and $\delta_m$ of
+$v$ in the expansions of $\psi_n$ and $\psi_m$ are real; let $e_j$ be
+the sum of the moduli of the other coefficients of $\psi_j$. If
+$\Real(a\bar b)\,\delta_n\delta_m\ge0$, then
+$|a\delta_n+b\delta_m|\ge\sigma|a\delta_n|+\tau|b\delta_m|$ for all
+$\sigma,\tau\ge0$ with $\sigma^2+\tau^2\le1$. If $F$ has no zero in the
+disk, the term of first order of $a\psi_n+b\psi_m$ cannot dominate the
+rest of $F$, and Rouch\'e's theorem gives, as in (i),
+\[
+ |a|\,(\sigma|\delta_n|-e_n)+|b|\,(\tau|\delta_m|-e_m)
+ \le|1+2\xi|+2\rho .
+\]
+The second type is the same inequality for $e^{-z^2/2}F$, which has the
+same zeros as $F$; every term of this inequality has the positive
+factor $e^{-\xi^2/2}$, which the certificates divide out. In this type $\delta_j$ is the
+coefficient of $v$ in the expansion of $\phi_j=e^{-z^2/2}\psi_j$, the
+right side is a bound for $e^{-z^2/2}(1+2z)$ on the circle, and $e_j$
+is replaced by the bound
+\[
+ \cosh\bigl(\sqrt{Q_j}\bigr)\,|\phi_j(\xi)|
+ +\Bigl(\frac{\sinh\sqrt{Q_j}}{\sqrt{Q_j}}-1\Bigr)|\delta_j|,
+ \qquad Q_j=\rho^2\bigl(|2j+1-\xi^2|+2|\xi|\rho+\rho^2\bigr),
+\]
+for the rest of $\phi_j$ on the circle. It follows from the
+differential equation $\phi_j''+(2j+1-z^2)\phi_j=0$ by iterating the
+equivalent integral equation along the radii of the
+disk (Lemma~\ref{app:tailA:volterra}). Finally,
+Giroux's inequality~\cite{giroux}, which we quote
+from~\cite[Theorem~B]{gs02}, bounds the sum of the heights of the zeros
+of a polynomial by the coefficients of its orthogonal expansion. For
+$F$ with $b\ne0$ it states (in the $\psi$-basis,
+$1+2z=\psi_0+\sqrt2\,\psi_1$) that the heights of the $m$ zeros have a sum
+of at most $\sqrt{m/2}\,\sqrt{3+|a|^2}/|b|$. If $F$ has no zero in the
+strip, each of these heights is at least $87/100$, and
+$\sqrt{3+|a|^2}\le\sqrt3+|a|$, so that
+\[
+ \tfrac{87}{100}\sqrt{2m}\,|b|\le\sqrt3+|a| .
+\]
+This holds trivially when $b=0$. A certificate lists a few circles for each of the two cases
+$\Real(a\bar b)\ge0$ and $\Real(a\bar b)\le0$, such that in each case
+the inequalities have no common solution with $|a|,|b|\ge0$; this is
+decided by eliminating $|b|$ and then $|a|$ from these linear
+inequalities (Fourier--Motzkin elimination) in exact arithmetic.
+
+\emph{(b) Ratio charts.} If $a=b=0$, the zero is $-1/2$. Otherwise
+multiply $\psi_n$ and $\psi_m$ by fixed positive constants, and divide
+$F$ by the larger in modulus of its two coefficients with respect to
+these multiples. This gives
+\begin{equation}\label{eq:chart}
+ \Psi_1+\chi\Psi_2+\kappa\,(1+2z),\qquad |\chi|\le1,\quad\kappa\in\C,
+\end{equation}
+where $\Psi_1$ and $\Psi_2$ are the two multiples, in one of the two
+orders. Conjugation allows us to assume that $\Imag\chi\ge0$. The certificate
+covers this half-disk of $\chi$ by squares, and for each square it
+gives two disks with real centers and radii less than $87/100$. The
+first disk is centered at $-1/2$. By (iii), if the polynomial has no
+zero in it, then $|\kappa|$ is at most an explicit bound. The second is
+a disk in which, for every $\chi$ of the square and every $\kappa$
+within this bound, one coefficient of positive order dominates as in
+(i). Here (i) is applied to the product of the polynomial with
+$e^{-z^2/2}$, as in the second type of (a). The Taylor coefficients of $e^{-z^2/2}\Psi_1$ and $e^{-z^2/2}\Psi_2$ up to
+order ten are computed exactly from their differential equation. The sum of the moduli of all the others is
+bounded by Cauchy's estimate on the disk of twice the radius, on which
+the same equation bounds $|\phi_j|$. So there is a
+zero in one of the two disks.
+
+\emph{(c) Transfer from the trinomial, for $n\le7$.} The trinomial part
+of $F$ has a zero in the strip that no small perturbation removes, and
+the term with $\psi_m$ is shown to be small. A constant
+multiple of $F$ has the form $F_0+b_0\psi_m$, where $b_0\in\C$ and the
+trinomial part is $F_0=(1+2z)+\vartheta\Psi$ or
+$F_0=\Psi+\vartheta\,(1+2z)$ with $|\vartheta|\le1$; here $\Psi$ is a
+fixed real multiple of $\psi_n$. Conjugating $F$ if necessary, we may
+assume that $\Imag\vartheta\ge0$. For each $n$ the records contain a
+subdivision of the rectangle $|\Real\vartheta|\le1$,
+$0\le\Imag\vartheta\le1$ into squares and, for each
+square, a disk which lies in the strip and in $|z|\le5/4$, and on which
+a coefficient of $F_0$ of positive order dominates as in (i), by a
+margin greater than $1/64$. So $F_0+g$ has a zero in this disk for
+every polynomial $g$ with $|g|<1/64$ on $|z|\le5/4$. On the other hand,
+choose a circle as in (ii) for $\psi_m$, of radius less than
+$87/100$. If $F$ has no zero in the strip, then by (ii) the number $|b_0|$
+is at most the maximum of $|F_0|$ on this circle divided by the lower
+bound of (ii). The certificate verifies that this bound gives
+$|b_0\psi_m|<1/64$ on $|z|\le5/4$, a contradiction. One such inequality for each pair
+suffices when $n=2,\dots,7$ and $m$ is at least $24,26,29,30,33,34$,
+respectively. For the $75$ pairs with smaller $m$, down to
+$16,18,14,17,17,19$, respectively, the same argument is carried out on
+each square separately, with a disk and a circle chosen for that
+square. The $58$ pairs with $n\le7$ and still smaller $m$ are covered
+by (d).
+
+\emph{(d) Winding rectangles.} Bring $F$ to the form \eqref{eq:chart}
+again (the normalizing constants differ from those of (b)). By (iii), a
+circle about $-1/2$ again bounds $|\kappa|$, if $F$ has no zero in the
+strip. The certificate
+covers the set of these pairs $(\chi,\kappa)$ by boxes, and for each
+box it gives a rectangle with vertices $x_1\pm iy'$ and $x_2\pm iy'$,
+where $x_1<x_2$ are real and $y'\le55/64$. The boundary of the rectangle is cut
+into short segments. For each segment an exact inequality shows that,
+for all $(\chi,\kappa)$ in the box, the values of the polynomial
+\eqref{eq:chart} on the segment lie in a disk that does not contain the
+origin. In particular the disk contains the values of the polynomial of
+the box's center at the two endpoints, and so the chord joining them. As the disk does not contain the
+origin, the image of the boundary winds about the origin as often as the
+closed polygon through these endpoint values. The winding number of
+this polygon, computed exactly, is positive, and the argument principle
+gives a zero in the rectangle. For some boxes, which occur only for
+$n=2$ and $n=3$, the certificate instead subdivides the box and applies
+(i) on a disk.
+
+The classes of the table are disjoint and together contain all
+$100{,}118$ pairs~\cite{records}. Every inequality is checked in exact rational arithmetic by two separately written programs
+in~\cite{records}; its file READ\_FIRST names them for each class.
+In (b), (c) and (d) the squares and boxes are the leaves of dyadic
+subdivisions of a few fixed closed squares and boxes that cover the region of the
+parameters, and the programs visit every leaf; so no part of the region
+is left out.
+
+\paragraph{Equal-value points.}
+Several pairs with $m\le6$ are treated with real points of the
+following kind. Let $\nu<\nu'$ be real numbers, different from $-1/2$,
+at which $H_n/(2z+1)$ takes equal values and $H_m/(2z+1)$ takes equal
+values. Then $F/(2z+1)=1+aH_n/(2z+1)+bH_m/(2z+1)$ takes equal values at
+$\nu$ and $\nu'$ for all $a,b$. So, if $F$ has no real zero,
+$F(\nu')/F(\nu)=(2\nu'+1)/(2\nu+1)$. For a nonreal point $z=x+iy$ put
+\[
+ \theta(z)=\int_\nu^{\nu'}\frac{y\,dt}{(t-x)^2+y^2} .
+\]
+Its absolute value is the angle that the interval $[\nu,\nu']$
+subtends at $z$, and it has the sign of $y$. As $t$ runs from $\nu$ to
+$\nu'$, the argument of $t-z$ changes by $\theta(z)$. Hence the argument
+of $F(t)$ changes by $\sum_k\theta(z_k)$, the sum over the zeros of $F$
+with multiplicity, and this sum is an odd multiple of $\pi$ if
+$-1/2$ lies between $\nu$ and $\nu'$, and an even multiple otherwise.
+If the interval has midpoint $\mu$ and half-length $s$, then
+\begin{equation}\label{eq:cot}
+ \cot|\theta(x+iy)|=\frac{(x-\mu)^2+y^2-s^2}{2|y|s} .
+\end{equation}
+
+\paragraph{The indices $m\le6$.}
+For $m\le6$ the pair $(2,3)$ has been treated in
+Section~\ref{sec:cubic}; the bounds below not given by certificates are
+proved in Appendices~\ref{app:small} and~\ref{app:p25}. For the other nine pairs, and all $a,b$, we
+have: $\Ht(F)<\sqrt3/2$ for $(2,4)$; $\Ht(F)<5/7$ for $(3,4)$;
+$\Ht(F)<87/100$ for $(2,5)$; $\Ht(F)<29491/32768$ for $(3,5)$;
+$\Ht(F)<17/20$ for $(4,5)$; $\Ht(F)<57016/65536$ for $(2,6)$, $(3,6)$
+and $(4,6)$; and $\Ht(F)<43/50$ for $(5,6)$. For $(2,4)$, Lemma~\ref{app:small:lem:24} shows that the largest height is attained by the quartics with the zeros $z_*,z_*,z_*,-3z_*$,
+where $z_*$ is a nonreal zero of $12z^4+16z^3+12z^2-3$; their height
+is $|\Imag z_*|=0.8286\ldots<\sqrt3/2$. For $(3,4)$,
+$(4,5)$ and $(5,6)$ we use equal-value points. For $(3,4)$,
+Lemma~\ref{app:small:lem:34} compares the changes of the argument of $F$
+along three intervals $[\nu,\nu']$. For $(4,5)$
+and $(5,6)$, if $F$ has no real zero, each pair $\nu<\nu'$ of equal-value
+points gives $\prod_k(\nu'-z_k)/(\nu-z_k)=(2\nu'+1)/(2\nu+1)$ over the
+zeros $z_k$ of $F$, with multiplicity; combining two, respectively five,
+such pairs fixes the product of $|\mathcal K|$ over the
+zeros of $F$, for a rational function $\mathcal K$ with real zeros and poles. For
+$(4,5)$ this product exceeds $240^5$, while $|\mathcal K|<240$ wherever
+$|\Imag z|\ge17/20$; for $(5,6)$ it exceeds $(181/100)^6$, while
+$|\mathcal K|<181/100$ wherever $|\Imag z|\ge43/50$
+(Lemmas~\ref{app:small:lem:45} and~\ref{app:small:lem:56}). Since $F$ has
+at most five, respectively six, zeros, one of them lies in the strip.
+
+For the three sextic pairs and for $(3,5)$ we use three charts. For a
+sextic pair, write $F$ in a fixed basis of the span of $1+2z$, $H_n$
+and $H_6$, given in~\cite{records}, and divide by its coefficient of largest
+modulus in this basis. For $(3,5)$,
+write $F$ in the basis $P_1=z+1/2$, $P_3=z^3+3/4$, $P_5=z^5+15/8$, by
+$1+2z=2P_1$, $H_3=8P_3-12P_1$ and $H_5=32P_5-160P_3+120P_1$, and divide
+by its coefficient of largest modulus in this basis. In each chart the
+two other coefficients have modulus at most one. The certificates cover
+each chart by boxes and apply (i) above on a disk for each box. The
+centers $\xi$ and radii $\rho$ of these disks have denominator $65536$,
+and $|\Imag\xi|+\rho$ is at most $57016/65536$ for the sextic pairs and
+at most $58982/65536=29491/32768$ for $(3,5)$~\cite{records}.
+
+For $(2,5)$ we use one interval of equal-value points. If $b=0$, then
+$F$ has the real zero $-1/2$ or is a trinomial, and $\Ht(F)\le K$ by
+Schmeisser's theorem~\cite{gs}. If $b\ne0$, let $S$ be the zero of
+$2S^3-5S^2-4S+1$ in $(0,1/4)$. The real interval with midpoint
+$X=(S-1)/2$ and half-length $s_*=\sqrt{1+S^2}/2$ contains $-1/2$, and
+its endpoints are equal-value points for $(2,5)$. If the strip
+$|\Imag z|<0.87$ contained no zero, then, after conjugation, the signed
+angles $\theta(z_k)$ would have a sum of at least $\pi$, while by
+\eqref{eq:cot} each of them is less than
+$\theta_*=\operatorname{arccot}(5/9)$ in absolute value. Counting these
+angles, with the identities $\sum z=0$ and $\sum z^2=10$ for the five
+zeros, shows that exactly three zeros are upper (in the upper half-plane), that their angles have
+a sum less than $3\theta_*$, and that the two lower angles each exceed
+$\arctan(1/35)$ in absolute value. Since
+$\tan(3\theta_*-\pi)=27/545<1/20<\tan(2\arctan(1/35))$, the signed sum is
+less than $\pi$, a contradiction. Lemma~\ref{app:p25:25} gives the
+details.
+
+Together the three ranges prove Proposition~\ref{prop:gap}. With
+Section~\ref{sec:cubic}, this completes the proof of
+Theorem~\ref{thm:main}.
+
+\ifexpanded %
+
+\fi %
+
+\section*{Discussion}\label{sec:discussion}
+Before this paper the strip problem was solved only for the trinomials $1+2z+aH_n(z)$~\cite[Theorem~I]{mt},
+\cite[pp.~147--148]{gs}. Szeg\H{o} recorded the quadrinomial case as open in 1975~\cite[p.~158]{szego}.
+Theorem~\ref{thm:main} settles the quadrinomials; as for
+trinomials, the extremal polynomials are two conjugate cubics. One correction of the record: Tur\'an~\cite[p.~62]{t74}
+quotes $1/2$ as Schmeisser's value, but $1/2$ is the least constant for $n=2$ alone, and Schmeisser's constant for all
+$n$ is $K=0.52891952\ldots$~\cite[pp.~147--148]{gs}.
+
+Several natural questions remain.
+
+\medskip\noindent\textbf{Conjecture (More Hermite terms).} \emph{There exists an absolute constant $h_3<\infty$ such that every five-term Hermite sum $1+2z+aH_n(z)+bH_m(z)+cH_k(z)$ with $2\le n<m<k$ and $a,b,c\in\C$ has at least one zero in the closed strip $|\Imag z|\le h_3$.}
+
+\smallskip\noindent
+We expect that the proof of Proposition~\ref{prop:disk}, with five slots in place
+of four, gives a disk, and so a strip, containing a zero of every such polynomial; this paper does not carry this out (a general form of the argument is in a note of the
+supplement~\cite{records}). Assuming this conjecture, what is the least half-width $h_3$ of a closed strip
+$|\Imag z|\le h_3$ with this property? These polynomials are the simplest of Szeg\H{o}'s ``more general equations''~\cite[p.~158]{szego}; the closest settled cases are
+Theorem~\ref{thm:main} for two higher Hermite terms and Schmeisser's theorem for one.
+
+\medskip\noindent\textbf{The other index pairs.} \QuinticPlace{} shows that the largest value of $\Ht(F_{n,m})$ over all pairs
+other than $(2,3)$ is $h_0=0.87004537354988\ldots$, attained only for the pair $(3,5)$. What is the supremum of
+$\Ht(F_{n,m})$ over the pairs outside $\{(2,3),(3,5)\}$? Lemma~\ref{app:small:lem:24} gives the largest height
+$0.8286\ldots$ for the pair $(2,4)$, and Proposition~\ref{prop:gap} bounds every height for these pairs by $87/100$.
+
+\medskip\noindent\textbf{A sharp disk.} Proposition~\ref{prop:disk} shows, by compactness, that some disk $|z|<R$ contains a zero
+of every $F_{n,m}$, but it gives no value of $R$. What is the infimum of such $R$?
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author in a continuous critical dialogue, variously with Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author takes full responsibility for the paper.
+
+\appendix
+
+\section{Written proofs}\label{app:proofs}
+This appendix proves the analytic estimates that Section~\ref{sec:gap}
+states without proof, and gives the written proofs for the five pairs
+with $m\le6$%
+\ifexpanded %
+; Appendix~\ref{app:sec4} proves the steps of Section~\ref{sec:quintic} for the pair $(3,5)$%
+\fi %
+. Exact computations with explicit rational numbers
+(root enclosures, signs of explicit polynomials, lists of Rouch\'e
+disks) are checked by programs in the supplement and marked~\cite{records}.
+A letter introduced inside a proof is local to that proof.
+
+\subsection{Estimates for the case \texorpdfstring{$n\le m/2$}{n <= m/2} of Lemma~\ref{lem:tail}}\label{app:tailA}
+
+We prove the estimates that Steps~2 and~4 of the case $n\le m/2$ of the
+proof of Lemma~\ref{lem:tail} quote, and, at the end, the bound used by
+the second type of circle in~(a). The notation is that of
+Section~\ref{sec:gap}.
+
+\begin{lemma}[Mehler's bound]\label{app:tailA:mehler}
+For every integer $n\ge0$ and every $z=X+iY\in\C$,
+$|\psi_n(z)|e^{-X^2/2}\le(1-1/25)^{-1/4}\exp\{-X^2/3+Y^2/4+(n/2)\log5\}$.
+\end{lemma}
+
+\begin{proof}
+Mehler's formula states that, for real $z_1,z_2$ and $0\le r<1$,
+$\sum_{k\ge0}r^k\psi_k(z_1)\psi_k(z_2)
+=(1-r^2)^{-1/2}\exp\{(2z_1z_2r-(z_1^2+z_2^2)r^2)/(1-r^2)\}$; see~\cite[(18.18.28)]{dlmf}, where $\psi_k(z_1)\psi_k(z_2)$ is
+written $H_k(z_1)H_k(z_2)/(2^kk!)$. Cauchy's estimate for the generating function
+$\sum_kH_k(z)t^k/k!=e^{2zt-t^2}$ on $|t|=\sqrt k$, and $k!\le k^k$, give
+$|\psi_k(z)|\le(e/\sqrt2)^ke^{2|z|\sqrt k}$ for $k\ge1$ and complex $z$. So for
+$r=1/5$ the $k$th term is at most $(e^2/10)^ke^{2\sqrt k(|z_1|+|z_2|)}$,
+with $e^2/10<0.74$; so the series converges uniformly on bounded subsets
+of $\C^2$, both sides are entire in $(z_1,z_2)$, and as they agree on
+$\R^2$ they agree on $\C^2$. Take $z_1=z$, $z_2=\bar z$, $r=1/5$. As $\psi_k$ has real
+coefficients, the $k$th term is $5^{-k}|\psi_k(z)|^2\ge0$, and the sum is
+at least its term with $k=n$. As $z\bar z=X^2+Y^2$ and
+$z^2+\bar z^2=2(X^2-Y^2)$, the exponent is
+$\frac{2r}{1+r}X^2+\frac{2r}{1-r}Y^2=X^2/3+Y^2/2$. Hence
+$5^{-n}|\psi_n(z)|^2\le(1-1/25)^{-1/2}e^{X^2/3+Y^2/2}$; take square roots
+and multiply by $e^{-X^2/2}$.
+\end{proof}
+
+\paragraph{The arithmetic of Step~2.} Let $z=X+iY\in\Gamma$. By Step~1,
+$\sqrt{9m/5}\le x\le\sqrt{9m/5}+3\pi/\sqrt m$, so $|Y|\le1/\sqrt m$,
+$X\ge x-1/\sqrt m>0$ and
+$X^2-Y^2\ge(x-1/\sqrt m)^2-1/m=x^2-2x/\sqrt m\ge1.8m-2\sqrt{1.8}>1.8m-2.7$,
+the second inequality as $t^2-2t/\sqrt m$ increases for $t\ge1/\sqrt m$.
+Lemma~\ref{app:tailA:mehler} gives
+$|\psi_n|\le(25/24)^{1/4}e^{X^2/6+Y^2/4+(n/2)\log5}$, Step~1 gives
+$|\psi_m|>e^{(X^2-Y^2)/2}/(5\sqrt m)$, and
+$X^2/6+Y^2/4-(X^2-Y^2)/2=-(X^2-Y^2)/3+5Y^2/12$. With $Y^2\le1/m$,
+$n\le m/2$ and $m\ge450$, it follows that
+$|\psi_n/\psi_m|<5(25/24)^{1/4}\sqrt m\,e^{-(0.6-\frac14\log5)m+0.9+5/(12m)}$,
+where the exponent is less than $-0.197m+0.901$, as
+$0.6-\frac14\log5=0.19764\ldots$; and $5(25/24)^{1/4}e^{0.901}<12.5$, so
+$|\psi_n|<12.5\sqrt m\,e^{-0.197m}|\psi_m|$.
+Next, $|z|\le x+1/\sqrt m$ gives
+$|1+2z|\le(2\sqrt{1.8}+1/\sqrt m+(6\pi+2)/m)\sqrt m<2.78\sqrt m$, so
+$|1+2z|/|\psi_m|<2.8\sqrt m\cdot5\sqrt m\,e^{-(1.8m-2.7)/2}
+=14e^{1.35}m\,e^{-0.9m}<55m\,e^{-0.9m}$, and
+$55m\,e^{-0.9m}<20\sqrt m\,e^{-0.197m}$ because $2.75\sqrt m<e^{0.703m}$
+for $m\ge450$.
+
+\begin{lemma}[a zero of the trinomial]\label{app:tailA:rect}
+For every integer $n\ge2$ and every $a\in\C$, the trinomial
+$G=1+2z+a\psi_n$ has a zero $c$ with $|\Real c|\le2$ and
+$|\Imag c|<0.76$.
+\end{lemma}
+
+\begin{proof}
+Put $w_0=-1/2$. If $a=0$, take $c=w_0$. Let $a\ne0$, and let
+$\zeta_1,\dots,\zeta_n$ be the zeros of $G$. Comparing $G(w_0)=a\psi_n(w_0)$
+with the leading coefficient $a2^n/\sqrt{2^nn!}$ of $G$ gives
+$\prod_k|\zeta_k-w_0|=2^{-n}|H_n(w_0)|$.
+
+\emph{$n=2$.} As $H_2(w_0)=-1$, some zero has $|\zeta-w_0|\le1/2$, and it
+lies in the rectangle.
+
+\emph{$n=3$.} As $H_3(w_0)=5$, the product is $5/8$. Suppose that no zero
+lies in the rectangle. Then every factor is at least $0.76$, and a factor
+with $|\Real\zeta|>2$ exceeds $3/2$; so, since $1.5\cdot0.76^2=0.8664>5/8$,
+$|\Imag\zeta_k|\ge0.76$ for $k=1,2,3$. As $\psi_3$ is odd,
+$\zeta_1+\zeta_2+\zeta_3=0$; two imaginary parts have the same sign, so
+the third has modulus at least $1.52$, and the product is at least
+$0.76^2\cdot1.52=0.877952>5/8$, a contradiction.
+
+\emph{$4\le n\le79$.} Let $N=\lceil\sqrt{2n}\rceil$, and let $\Psi$ be the
+real multiple of $\psi_n$ with $\Psi(0)=1$ if $n$ is even and
+$\Psi'(0)=N$ if $n$ is odd. A constant multiple of $G$ is
+$N(z-w_0)+\vartheta_0\Psi$. Dividing by $\vartheta_0$ if $|\vartheta_0|>1$,
+and passing to conjugate coefficients if the parameter has negative
+imaginary part (this conjugates the zeros, and the rectangle is
+symmetric about $\R$), we may take $G$ of the form
+$N(z-w_0)+\vartheta\Psi$ or $\vartheta N(z-w_0)+\Psi$ with
+$\vartheta\in[-1,1]+i[0,1]$. For each $n$ and each form the
+records~\cite{records} divide $[-1,0]+i[0,1]$ and $[0,1]+i[0,1]$, by
+repeated quartering, into closed squares ($6{,}598$ in all), and give for
+each square a center $\omega$ with real and imaginary parts in
+$\frac1{16384}\mathbb Z$, a radius
+$\varrho\in\{\frac14,\frac38,\frac12,\frac34,1,\frac32,2\}/N$ and an order
+$k\in\{1,2,3,4\}$. Exact rational arithmetic~\cite{records} verifies:
+$|\omega|+\varrho<9/10$; $|\Imag\omega|+\varrho<0.76$ (the largest value
+is $7753/10240$); and, for every $\vartheta$ in the square, the
+coefficient of order $k$ of the polynomial in powers of
+$(z-\omega)/\varrho$ exceeds in modulus the sum of the moduli of the
+others. The coefficients of order at most $12$ are bounded by their
+values at the midpoint of the square, computed with outward rounding,
+plus their change over the square; the higher ones through
+$l!\,|\gamma_l|\le2^l\max(|\gamma_0|,|\gamma_1|)$ for the Taylor
+coefficients $\gamma_l$ of $\Psi(\omega+u/N)$ in $u$, which follows by induction from the recursion
+$(l+2)!\gamma_{l+2}=\frac{2\omega}N(l+1)!\gamma_{l+1}+\frac{2(l-n)}{N^2}l!\gamma_l$
+of the Hermite equation, whose coefficients have modulus at most $1$,
+as $2|\omega|\le N$, $2n\le N^2$ and $\gamma_l=0$ for $l>n$. By Rouch\'e's
+theorem, as in~(i) of Section~\ref{sec:gap}, $G$ has $k$ zeros in
+$|z-\omega|<\varrho$, and by the first two checks they lie in the
+rectangle.
+
+\emph{$n\ge80$.} We show that $G$ has a zero in the disk $|z-w_0|<0.76$,
+where $|\Real z|<1.26$ and $|\Imag z|<0.76$. Suppose not. Then neither has
+$G^*=1+2z+\bar a\psi_n$, since $G^*(z)=\overline{G(\bar z)}$.
+
+(A) On the circle $|z-w_0|=0.65$ every zero of $G$ or $G^*$ is at distance
+at least $0.11$, and $|z|\le1.15$. So $|G'/G|\le n/0.11$ and
+$|G''/G|\le n(n-1)/0.11^2$, and, as $L_nG=G+(G''/2-zG')/n$,
+$|L_nG/G|\le1+1.15/0.11+(n-1)/(2\cdot0.11^2)<43n$. As $L_n$ annihilates
+$\psi_n$, $L_nG=1+2(1-1/n)z=2(1-1/n)(z-w_0)+1/n$; on the circle
+$|1+2z|=1.3$ and $|L_nG|\ge1.3(1-1/n)-1/n$, so
+$|(1+2z)/L_nG|\le0.65/(0.65(1-1/n)-1/(2n))\le0.65/0.635625<1.03$. The
+same holds for $G^*$, as $L_nG^*=L_nG$.
+
+(B) As $G^*=(\bar a/a)G+(1-\bar a/a)(1+2z)$ and $|\bar a/a|=1$, (A) gives
+$|G^*/G|\le1+2|(1+2z)/L_nG|\,|L_nG/G|<1+2\cdot1.03\cdot43n<90n$ on the
+circle, and likewise $|G/G^*|<90n$.
+
+(C) The function $f=\log(G/G^*)$ has an analytic branch in $|z-w_0|<0.76$.
+By (B) and the maximum principle for the harmonic function
+$\Real f=\log|G/G^*|$, $|\Real f|<\log(90n)$ on
+$|z-w_0|\le0.65$. For real $t$, $G^*(t)=\overline{G(t)}$, so $\Real f(t)=0$
+and $f'(t)=2i\frac d{dt}\arg G(t)$. Fix a real $t$ with $|t-w_0|<0.65$ and
+put $f_t=\pi(f-f(t))/(4\log(90n))$; then $|\Real f_t|<\pi/4$. As $\tan$
+maps $|\Real\zeta|<\pi/4$ into the unit disk, with $\tan0=0$ and
+$\tan'0=1$, the Schwarz--Pick lemma for $\tan f_t$ on $|z-w_0|<0.65$ gives
+$|f_t'(t)|\le0.65/(0.65^2-(t-w_0)^2)$, that is,
+$|\frac d{dt}\arg G(t)|\le(2\log(90n)/\pi)\cdot0.65/(0.65^2-(t-w_0)^2)$
+for $|t-w_0|<0.65$.
+
+(D) For $|t-w_0|\le0.25$ the coefficient $2n+1-t^2$ in the equation of
+$\phi_n$ exceeds $2n$, and $\beta_n=\pi/\sqrt{2n}\le\pi/\sqrt{160}<0.25$.
+By Sturm's comparison theorem with $\sin(\sqrt{2n}\,t)$, every interval
+of length $\beta_n$ in $[w_0-0.25,w_0+0.25]$ contains a zero of $\psi_n$. Let
+$s_1$ be the largest zero of $\psi_n$ in $[w_0-\beta_n,w_0]$ and $s_2$ the
+smallest in $[w_0,w_0+\beta_n]$. As $G(w_0)=a\psi_n(w_0)\ne0$, $s_1<w_0<s_2$, and
+$\psi_n$ has no zero in $(s_1,s_2)$; so the comparison on
+$[s_1,s_1+\beta_n]$ gives $s_2-s_1<\beta_n$.
+
+(E) $G(s_1)=2(s_1-w_0)<0<2(s_2-w_0)=G(s_2)$. If $a$ is real, $G$ has a zero
+in $(s_1,s_2)$, which is excluded. Otherwise $\Imag G=(\Imag a)\psi_n$ has one strict sign
+on $(s_1,s_2)$, so $\arg G$ changes by exactly $\pi$ in modulus there.
+The function $J(u)=\operatorname{artanh}(u/0.65)$ has derivative
+$0.65/(0.65^2-u^2)$ and is convex with $J(0)=0$, so
+$J(u_1)+J(u_2)\le J(u_1+u_2)$. Integrating the bound of (C) over
+$[s_1,s_2]$ gives
+$\pi\le\frac{2\log(90n)}\pi(J(w_0-s_1)+J(s_2-w_0))\le\frac{2\log(90n)}\pi
+J(\beta_n)$, that is,
+$\pi^2\le2\log(90n)\operatorname{artanh}(\beta_n/0.65)$. At $n=80$ the
+right side is $2\log7200\cdot\operatorname{artanh}(0.382099\ldots)
+=2\cdot8.8818\ldots\cdot0.40251\ldots<7.2$, and it decreases in $n$:
+$\operatorname{artanh}(u)/u$ increases, so
+$\operatorname{artanh}(\beta_n/0.65)\le\sqrt{80/n}\operatorname{artanh}(\beta_{80}/0.65)$,
+and $\log(90n)/\sqrt n$ decreases. As $\pi^2>9.8$, this is a
+contradiction.
+\end{proof}
+
+\begin{lemma}[the coefficient $a$ at the zero $c$]\label{app:tailA:recover}
+Let $m\ge450$ and $2\le n\le m/2$, let $F=1+2z+a\psi_n+b\psi_m$ have no
+zero in the strip $|\Imag z|<0.87$, and let $c$ be a zero of
+$1+2z+a\psi_n$ with $|\Real c|\le2$ and $|\Imag c|<0.76$. Then
+$F(c)\ne0$, $1<9000\,m^4|F(c)|$ and $1+|a|<110000\,m^{9/2}|F(c)|$.
+\end{lemma}
+
+\begin{proof}
+As $c$ lies in the strip, $F(c)\ne0$; and $|c|<\sqrt{4+0.76^2}<2.14$.
+Put $\varpi=100m/11\ge4090$. By Step~4,
+$|F^{(\ell)}(c)/F(c)|\le\varpi^\ell$ for all $\ell$. All quotients below
+are taken at $c$. Direct differentiation gives
+$(E_*F)'=\frac12F'''-zF''-F'$,
+$E_*^2F=\frac14F^{(4)}-zF'''+(z^2-1)F''+zF'$ and
+$(E_*^2F)'=\frac14F^{(5)}-zF^{(4)}+(z^2-2)F'''+3zF''+F'$. With $|c|<2.2$,
+$|c^2-2|<6.84$ and
+$2.2/\varpi+6.84/\varpi^2+6.6/\varpi^3+1/\varpi^4<0.001$,
+\[
+ \Bigl|\frac{(E_*F)'}F\Bigr|\le\frac{\varpi^3}2+2.2\varpi^2+\varpi
+ <0.501\,\varpi^3,\quad
+ \Bigl|\frac{(E_*^2F)'}F\Bigr|
+ \le\frac{\varpi^5}4+2.2\varpi^4+6.84\varpi^3+6.6\varpi^2+\varpi
+ <0.251\,\varpi^5 .
+\]
+
+\emph{The bound for $1/|F(c)|$.} Insert
+$L_nL_m=1+(1/n+1/m)E_*+E_*^2/(nm)$ in the first identity of Step~4,
+divide by $F(c)$, and use $2(1-1/n)\ge1$ and $n\ge2$:
+$(1-1/m)/|F(c)|\le\varpi+(\frac12+\frac1m)0.501\,\varpi^3
++0.251\,\varpi^5/(2m)$. In units of $m^4$ the three terms are at
+most $10^{-6}$, $0.50223\cdot0.501\cdot(100/11)^3/m<0.43$ and
+$0.251(100/11)^5/2<7792.6$; none of them increases with $m$, and
+$1/(1-1/m)\le1.0023$. So $1/|F(c)|<7811\,m^4$, and $1<9000\,m^4|F(c)|$.
+
+\emph{The bound for $|a|$.} As $L_mF=F+E_*F/m$, the bounds above give
+$|L_mF/F|\le1+(\varpi^2/2+2.2\varpi)/m=(100/11)^2m/2+21<41.33m+21<43m$
+and $|(L_mF)'/F|\le\varpi+0.501\,\varpi^3/m<376.41m^2+9.1m<390m^2$.
+By the second identity of Step~4,
+$a(1-n/m)\psi_n=L_mF-L_m(1+2z)$, where $L_m(1+2z)=1+2(1-1/m)z$ has
+modulus at most $1+2|c|<5.4$ at $c$, and its derivative has modulus at
+most $2$. With $1<9000\,m^4|F(c)|$ this gives
+$|a|(1-n/m)|\psi_n(c)|<43m|F(c)|+5.4<(43m+48600m^4)|F(c)|$ and
+$|a|(1-n/m)|\psi_n'(c)|<390m^2|F(c)|+2<(390m^2+18000m^4)|F(c)|$. As
+$1-n/m\ge1/2$ and $\sqrt{2n}\ge2$, it follows that
+$|a||\psi_n(c)|<(86m+97200m^4)|F(c)|$ and
+$|a||\psi_n'(c)|/\sqrt{2n}<(390m^2+18000m^4)|F(c)|$; both bounds are less
+than $100000\,m^4|F(c)|$. By Step~4 the larger of $|\psi_n(c)|$ and
+$|\psi_n'(c)|/\sqrt{2n}$ is at least $1/\sqrt{m+2}$, so
+$|a|<100000\,m^4\sqrt{m+2}\,|F(c)|$. With $1<9000\,m^4|F(c)|$,
+$1+|a|<(9000/\sqrt m+100000\sqrt{1+2/m})\,m^{9/2}|F(c)|
+<100650\,m^{9/2}|F(c)|<110000\,m^{9/2}|F(c)|$, since
+$9000/\sqrt{450}<424.3$ and $100000\sqrt{1+2/450}<100222$.
+\end{proof}
+
+\begin{lemma}[$\psi_m$ near the real axis]\label{app:tailA:vertical}
+If $m\ge1$, $|\Real c|\le2$ and $|\Imag c|<0.76$, then
+$|\psi_m(c)|\le e^{8+0.76\sqrt{2m}}$.
+\end{lemma}
+
+\begin{proof}
+The Hermite equation $H_m''=2zH_m'-2mH_m$ gives
+$\psi_m''=2z\psi_m'-2m\psi_m$. For
+real $t$ let $I(t)=\psi_m(t)^2+\psi_m'(t)^2/(2m)$. Then
+$I'(t)=2t\,\psi_m'(t)^2/m\le4tI(t)$ for $t\ge0$, so
+$I(t)\le I(0)e^{2t^2}$ for $t\ge0$, and for $t\le0$ as $I$ is even. By
+the facts at $t=0$ quoted in Step~1, and as $\psi_m$ has the parity of
+$m$, $I(0)=\binom m{m/2}2^{-m}\le1$ for even $m$ and
+$I(0)=\psi_{m-1}(0)^2\le1$ for odd $m$; so $I\le e^8$ on
+$[-2,2]$. The vector $V=(\psi_m,\psi_m'/\sqrt{2m})$ satisfies $V'=CV$
+with $C=\bigl(\begin{smallmatrix}0&\sqrt{2m}\\-\sqrt{2m}&2z
+\end{smallmatrix}\bigr)$, whose operator norm is at most
+$\sqrt{2m}+2|z|$. Write $c=X+iY$. On the segment from $X$ to $c$,
+$|z|<2.14$, and Gronwall's inequality gives
+$|\psi_m(c)|\le|V(c)|\le|V(X)|e^{(\sqrt{2m}+4.28)|Y|}
+\le e^4e^{0.76\sqrt{2m}+3.26}<e^{8+0.76\sqrt{2m}}$, as $|V(X)|=\sqrt{I(X)}\le e^4$ and
+$4.28\cdot0.76<3.26$.
+\end{proof}
+
+\paragraph{The last inequality of Step~4.} Its constant is
+$2200000=20\cdot110000$ (after cancelling $|F(c)|\ne0$). At $m=450$
+the logarithm $\log2200000+5\log m+8+0.76\sqrt{2m}-0.197m$ of its right
+side is, to four decimals, $14.6040+30.5462+8+22.8-88.65=-12.6998$, and its
+derivative $5/m+0.76/\sqrt{2m}-0.197$ decreases and is
+$-289/1800$ at $m=450$.
+
+\begin{lemma}[circles of the second type]\label{app:tailA:volterra}
+Let $j\ge0$ be an integer, $\xi$ real, $\rho>0$, $Q_j$ as in~(a) of
+Section~\ref{sec:gap}, and $\delta_j=\rho\,\phi_j'(\xi)$, the coefficient
+of $v$ in $\phi_j(\xi+\rho v)$. Then for $|v|\le1$,
+$|\phi_j(\xi+\rho v)-\delta_jv|\le\cosh(\sqrt{Q_j})|\phi_j(\xi)|
++(\sinh(\sqrt{Q_j})/\sqrt{Q_j}-1)|\delta_j|$.
+\end{lemma}
+
+\begin{proof}
+Let $u(v)=\phi_j(\xi+\rho v)$. Then $u''=-qu$ with
+$q(v)=\rho^2(2j+1-\xi^2-2\xi\rho v-\rho^2v^2)$, so $|q|\le Q_j$ on
+$|v|\le1$, and Taylor's formula with integral remainder along the radius
+from $0$ to $v$ gives
+\[
+ u(v)=u(0)+\delta_jv-v^2\int_0^1(1-\lambda)\,q(\lambda v)\,u(\lambda v)\,d\lambda .
+\]
+Let $u_0(v)=u(0)+\delta_jv$, and let $u_{k+1}$ be the integral term with
+$u_k$ in place of $u$. As
+$\int_0^1(1-\lambda)\lambda^\ell d\lambda/\ell!=1/(\ell+2)!$, induction
+gives $|u_k(v)|\le Q_j^k(|u(0)||v|^{2k}/(2k)!+|\delta_j||v|^{2k+1}/(2k+1)!)$
+on $|v|\le1$. So $\sum_ku_k$ converges uniformly and solves the integral
+equation. The difference of two solutions satisfies it without the term
+$u_0$, and the same induction bounds it by its maximum times
+$Q_j^k/(2k)!$ for every $k$; so $u=\sum_ku_k$, and
+$|u(v)-\delta_jv|=|u(0)+\sum_{k\ge1}u_k(v)|\le|u(0)|\sum_{k\ge0}Q_j^k/(2k)!
++|\delta_j|\sum_{k\ge1}Q_j^k/(2k+1)!$. The two sums are
+$\cosh\sqrt{Q_j}$ and $\sinh(\sqrt{Q_j})/\sqrt{Q_j}-1$.
+\end{proof}
+
+\subsection{The case \texorpdfstring{$m/2\le n<m$}{m/2 <= n < m} of Lemma~\ref{lem:tail}}\label{app:tailB}
+
+This part proves the estimates that Steps~1 and~2 of the case
+$m/2\le n<m$ of the proof of Lemma~\ref{lem:tail} cite, and it gives the
+numbers of its Step~3. We keep the assumptions and the notation of that
+case. Let $j$ be one of $n$ and $m$, and $j'$ the other one. Put
+$\beta_n=a$ and $\beta_m=b$, so that $U_j=\beta_j\psi_j/F$. Then
+$|j-j'|=m-n$, $j\ge m/2\ge225$, $j'\le m$ and $\sqrt{2m}\ge30$; and for
+every point $z_0$, with $\Omega=\sqrt{2m+16(\Real z_0)^2}$ as in Step~1, we
+have $\Omega^2\ge2m\ge900$ and $|\Real z_0|\le\Omega/4$.
+
+\begin{lemma}\label{app:tailB:deriv}
+If $|\Imag z_0|\le y_*$, then $|F^{(\ell)}(z_0)/F(z_0)|\le(11\Omega)^\ell$
+for $1\le\ell\le4$.
+\end{lemma}
+
+\begin{proof}
+Let $D=\Omega^{-1}\partial_z$, as in Step~1 of the proof of
+Proposition~\ref{prop:disk}, and let $\|g\|_r$ be the maximum of $|g|$ on
+the disk $|z-z_0|\le r/\Omega$. Since $7/11+7/30<0.87$, $F$ has no zero on the
+disk $|z-z_0|\le7/\Omega$ (Step~1 of that case). On it $|z|\le\Omega/4+y_*+7/\Omega$, so that
+$|2z/\Omega|\le2(1/4+7/330+7/900)=1381/2475<0.56$.
+
+\emph{Growth.} Put $k_0=0$, $k_1=1$, $k_2=n$, $k_3=m$, $G_0=F$ and
+$G_{\nu+1}=2\Omega^{-2}(E_*+k_\nu)G_\nu
+=(D^2-(2z/\Omega)D+2k_\nu/\Omega^2)G_\nu$. The operators $E_*+k_\nu$
+commute, and $E_*+k_\nu$ annihilates the term of $F$ of index $k_\nu$
+(Step~1 of that case); so $G_4=0$. Also $0\le2k_\nu/\Omega^2\le1$. Let $\mathbf G$ be
+the vector of the eight functions $G_\nu$ and $DG_\nu/1.75$
+($0\le\nu\le3$), and $|\mathbf G|$ the largest modulus of its entries.
+Since
+\[
+ D\,G_\nu=1.75\cdot\frac{DG_\nu}{1.75},\qquad
+ D\,\frac{DG_\nu}{1.75}=\frac{G_{\nu+1}}{1.75}
+ +\frac{2z}{\Omega}\cdot\frac{DG_\nu}{1.75}
+ -\frac{2k_\nu}{1.75\,\Omega^2}\,G_\nu
+\]
+and $2/1.75+0.56<1.75$, every entry of $D\mathbf G$ has modulus at most
+$1.75|\mathbf G|$ on the disk $|z-z_0|\le7/\Omega$. Along a radius, the
+derivative of $\mathbf G$ in $\rho=\Omega|z-z_0|$ is $D\mathbf G$ times a
+number of modulus one, and Gronwall's inequality gives $|\mathbf G(z)|\le
+e^{1.75\Omega|z-z_0|}|\mathbf G(z_0)|$; so $\|F\|_7\le
+e^{12.25}|\mathbf G(z_0)|$.
+
+\emph{Cauchy's estimates.} For $1/2\le r\le7$, Cauchy's estimates on the
+disks of radius $1/(2\Omega)$ give $\|Dg\|_{r-1/2}\le2\|g\|_r$ and
+$\|D^2g\|_{r-1/2}\le8\|g\|_r$; hence $\|G_{\nu+1}\|_{r-1/2}\le
+(8+2\cdot0.56+1)\|G_\nu\|_r\le11\|G_\nu\|_r$. So
+$\|G_\nu\|_{2-\nu/2}\le11^\nu\|F\|_2$ for $\nu\le3$, and Cauchy's estimate
+on the disk $|z-z_0|\le(2-\nu/2)/\Omega$ gives $|DG_\nu(z_0)|\le
+11^\nu\|F\|_2/(2-\nu/2)$. The largest of these eight bounds is the one for
+$DG_3(z_0)/1.75$, namely $(2\cdot11^3/1.75)\|F\|_2=(10648/7)\|F\|_2$.
+Thus $|\mathbf G(z_0)|<1600\,\|F\|_2$.
+
+\emph{Harnack's inequality.} The function
+$\Upsilon=\log(e^{12.25}|\mathbf G(z_0)|/|F|)$ is harmonic and, by the
+growth bound, nonnegative on the disk $|z-z_0|\le7/\Omega$. At a point
+$z_1$ with $|z_1-z_0|\le2/\Omega$ and $|F(z_1)|=\|F\|_2$ it satisfies
+$\Upsilon(z_1)<12.25+\log1600<19.628$. Harnack's inequality gives
+$\Upsilon(z_0)\le\frac{7+2}{7-2}\Upsilon(z_1)<35.34$.
+
+\emph{The derivatives of $\log F$.} Let $\log F$ be a branch on
+$|z-z_0|<7/\Omega$, and $g=\log(e^{12.25}|\mathbf G(z_0)|)-\log F$, so
+that $\Real g=\Upsilon\ge0$. Carath\'eodory's inequality
+$|D^\ell g(z_0)|\le2\,\ell!\,\Real g(z_0)/7^\ell$ gives, for
+$\mu_\ell=D^\ell\log F(z_0)$,
+\[
+ |\mu_\ell|\le\frac{\ell!\,\Delta}{7^{\ell-1}}\quad(\ell\ge1),\qquad
+ \Delta=\frac{2\Upsilon(z_0)}7<\frac{2\cdot35.34}7<10.1 .
+\]
+By Fa\`a di Bruno's formula, at $z_0$, $DF/F=\mu_1$,
+$D^2F/F=\mu_1^2+\mu_2$, $D^3F/F=\mu_1^3+3\mu_1\mu_2+\mu_3$ and
+$D^4F/F=\mu_1^4+6\mu_1^2\mu_2+4\mu_1\mu_3+3\mu_2^2+\mu_4$. So their moduli
+are at most $\Delta$, $\Delta^2+\frac27\Delta$,
+$\Delta^3+\frac67\Delta^2+\frac6{49}\Delta$ and
+$\Delta^4+\frac{12}7\Delta^3+\frac{36}{49}\Delta^2+\frac{24}{343}\Delta$.
+Each coefficient of the $\ell$th bound is at most the corresponding
+coefficient of $(\Delta+3/7)^\ell$ (binomial theorem). Since
+$\Delta+3/7<11$ and $D^\ell F/F=\Omega^{-\ell}F^{(\ell)}/F$, the lemma
+follows.
+\end{proof}
+
+\begin{lemma}\label{app:tailB:lines}
+If $|\Imag z_0|=y_*$, then $|U_j(z_0)|\le4200\,\Omega^4/(j\,(m-n))$, for
+$j=n$ and $j=m$.
+\end{lemma}
+
+\begin{proof}
+For $j\in\{n,m\}$ let $P_j=L_j(1+2z)=1+2(1-1/j)z$ and $\Xi_j=P_{j'}/P_{nm}$;
+thus $\Xi_m=\Xi$. The identity of Step~1 and its form with $n$ and $m$
+exchanged read
+\begin{equation}\label{app:tailB:ident}
+ (j'-j)\,\beta_j\psi_j=(1-\Xi_j)(E_*+j')F-\frac{\Xi_j}{j}\,E_*(E_*+j')F .
+\end{equation}
+\emph{The quotient $\Xi_j$.} The zero $x_*=-1/(2(1-1/n)(1-1/m))$ of $P_{nm}$
+satisfies $|x_*|\le1/(1-1/m)\le450/449$. Since
+$P_{j'}-P_{nm}=-E_*P_{j'}/j=2(1-1/j')z/j$ and
+$P_{nm}=2(1-1/j')(1-1/j)(z-x_*)$, we have $\Xi_j-1=z/((j-1)(z-x_*))$. On
+the two lines $|z-x_*|\ge y_*$, so
+$|z/(z-x_*)|\le1+|x_*|/y_*\le1+(450/449)(11/7)<2.575$;
+with $1/(j-1)\le(225/224)/j$ and $2.575\cdot225/224<2.59$ this gives
+$|\Xi_j-1|<5/j$ and $|\Xi_j|<1+5/j\le46/45$.
+
+\emph{The quotients of $F$.} We have $|z_0|/\Omega\le1/4+7/330<0.272$.
+Lemma~\ref{app:tailB:deriv}, $E_*^2=\partial^4/4-z\partial^3+(z^2-1)\partial^2+z\partial$
+(a direct computation) and $\Omega^2\ge900$ give, at $z_0$,
+$|E_*F/F|\le(11\Omega)^2/2+11|z_0|\Omega<(60.5+11\cdot0.272)\Omega^2<64\,\Omega^2$
+and
+\[
+ \Bigl|\frac{E_*^2F}{F}\Bigr|
+ \le\Bigl(\frac{11^4}{4}+11^3\cdot0.272+11^2\Bigl(0.272^2+\frac1{900}\Bigr)
+ +\frac{11\cdot0.272}{900}\Bigr)\Omega^4<4035\,\Omega^4 ,
+\]
+where the four terms are $3660.25$, $362.032$, less than $9.087$ and
+less than $0.004$.
+
+\emph{Conclusion.} Divide \eqref{app:tailB:ident} by $F$, and use
+$E_*(E_*+j')F=E_*^2F+j'E_*F$ and $j'\le m\le\Omega^2/2$. At $z_0$,
+\[
+ (m-n)|U_j|\le|1-\Xi_j|\Bigl(\Bigl|\frac{E_*F}F\Bigr|+j'\Bigr)
+ +\frac{|\Xi_j|}{j}\Bigl(\Bigl|\frac{E_*^2F}F\Bigr|
+ +j'\Bigl|\frac{E_*F}F\Bigr|\Bigr)
+ \le\frac5j\cdot64.5\,\Omega^2+\frac{46}{45j}(4035+32)\,\Omega^4 ,
+\]
+which is at most $(322.5/900+46\cdot4067/45)\Omega^4/j<(0.36+4157.38)\Omega^4/j<4200\,\Omega^4/j$.
+\end{proof}
+
+\begin{lemma}\label{app:tailB:Ubound}
+Inequality~\eqref{eq:Ubound} holds for $j=n$ and for $j=m$.
+\end{lemma}
+
+\begin{proof}
+Put $\Pi(z)=(1-4iz/\sqrt{2m})^4$; its zero $-i\sqrt{2m}/4$ has imaginary
+part at most $-7.5$. Let $s$ run through the zeros of $\psi_j$ in
+$[w_0-3,w_0+3]$; they are real and simple. For $z=X+iY$ with $|Y|\le y_*$
+and $\Omega=\sqrt{2m+16X^2}$ we have $4y_*/\sqrt{2m}\le14/165$, and
+\[
+ \Bigl|1-\frac{4iz}{\sqrt{2m}}\Bigr|^2
+ =\Bigl(1+\frac{4Y}{\sqrt{2m}}\Bigr)^2+\frac{16X^2}{2m}
+ \ge\Bigl(1-\frac{4y_*}{\sqrt{2m}}\Bigr)^2\frac{\Omega^2}{2m},
+ \quad\text{so}\quad
+ |\Pi(z)|\ge\Bigl(\frac{151}{165}\Bigr)^4\frac{\Omega^4}{4m^2}.
+\]
+With Lemma~\ref{app:tailB:lines}, on the two lines
+\begin{equation}\label{app:tailB:Vlines}
+ |U_j/\Pi|\le4\cdot4200\,(165/151)^4\,m^2/(j\,(m-n))<23952\,m^2/(j\,(m-n)) .
+\end{equation}
+
+\emph{The strip factors.} For real $s$ put $\zeta=\pi(z-s)/(4y_*)$. If
+$|\Imag z|\le y_*$, then $|\Imag\zeta|\le\pi/4$, so $\Real e^{2\zeta}\ge0$
+and $|\tanh\zeta|=|e^{2\zeta}-1|/|e^{2\zeta}+1|\le1$, with equality
+exactly on the two lines; and $|\tanh\zeta|\to1$ as $|\Real z|\to\infty$,
+uniformly. The zeros of $\tanh\zeta$ are the points of $s+4y_*i\mathbb Z$
+and its poles have $|\Imag z|\ge2y_*$; so in the strip $|\Imag z|<0.87$
+its only zero is the simple zero $s$, and it has no pole.
+
+\emph{The maximum principle.} Hence
+$V_j=U_j/(\Pi\prod_s\tanh(\pi(z-s)/(4y_*)))$ is analytic in the strip
+$|\Imag z|<0.87$, where $F$ has no zero and $U_j$ vanishes at each $s$.
+The rational function $U_j$ is bounded for large $|z|$, since
+$\deg\beta_j\psi_j\le\deg F$ if $\beta_j\ne0$ (and $U_j=0$ if
+$\beta_j=0$). As $|\Pi|\to\infty$, $V_j\to0$ as $|\Real z|\to\infty$,
+uniformly in $|\Imag z|\le y_*$; on the two lines $|V_j|=|U_j/\Pi|$. The
+maximum principle on the rectangles $|\Real z|\le X_1$, $|\Imag z|\le y_*$,
+with $X_1\to\infty$, and \eqref{app:tailB:Vlines} give
+$|V_j|<23952\,m^2/(j(m-n))$ on $|\Imag z|\le y_*$. At $w_0$ we have
+$|\Pi(w_0)|=(1+2/m)^2\le(226/225)^2$ and $23952\,(226/225)^2<24166<25000$;
+this proves~\eqref{eq:Ubound}.
+\end{proof}
+
+\begin{lemma}\label{app:tailB:nodes}
+For $j=n$ and $j=m$, let $s$ run through the real zeros of $\psi_j$ in
+$[w_0-3,w_0+3]$. Then
+$-\log\prod_s|\tanh(\pi(w_0-s)/(4y_*))|>0.608\sqrt{2j-11.25}-0.315$, where
+the left side is $+\infty$ if $\psi_j(w_0)=0$.
+\end{lemma}
+
+\begin{proof}
+Let $\psi_j(w_0)\ne0$. Put $\alpha=\pi/(4y_*)=11\pi/28$,
+$\eta=\pi/\sqrt{2j-11.25}\le\pi/\sqrt{438.75}<0.151$ and
+$\omega(v)=\log\coth(\alpha v)$ for $v>0$, so that $s$ contributes
+$\omega(|w_0-s|)>0$ to the left side. Since
+$\omega'(v)=-2\alpha/\sinh(2\alpha v)$ and
+$\omega''(v)=4\alpha^2\cosh(2\alpha v)/\sinh^2(2\alpha v)$, the function
+$\omega$ is decreasing and convex; and the series of
+$\log(1\pm e^{-2\alpha v})$ give
+$\omega(v)=2\sum_{l\ \mathrm{odd}}e^{-2\alpha lv}/l$.
+
+\emph{Sturm's theorem.} On $[w_0-3,w_0+3]=[-7/2,5/2]$ the function
+$\phi_j=e^{-t^2/2}\psi_j$ satisfies $\phi_j''+(2j+1-t^2)\phi_j=0$ with
+$2j+1-t^2\ge2j-11.25=(\pi/\eta)^2$. By Sturm's comparison theorem, applied
+to $\phi_j$ and $\sin(\pi(t-t_1)/\eta)$: if
+$[t_1,t_1+\eta]\subset[w_0-3,w_0+3]$, then $\psi_j$ has a zero in
+$(t_1,t_1+\eta)$ or vanishes at both ends.
+
+\emph{Pairing.} Let $s_1^+<s_2^+<\dots$ be the zeros of $\psi_j$ larger
+than $w_0$ and $s_1^->s_2^->\dots$ those smaller than $w_0$; put
+$d_k^\pm=|s_k^\pm-w_0|$ and $N=\lfloor3/\eta\rfloor$, so $N\eta>3-\eta$.
+Sturm's theorem on $[w_0,w_0+\eta]$ and $[w_0-\eta,w_0]$ gives $d_1^\pm<\eta$, as
+$w_0$ is not a zero; on $[s_1^-,s_1^-+\eta]$ it gives $d_1^++d_1^-\le\eta$,
+as the first zero after $s_1^-$ is $s_1^+$. If $1\le k<N$ and
+$d_k^+\le d_1^++(k-1)\eta$, then $s_k^++\eta<w_0+(k+1)\eta\le w_0+3$, and
+Sturm's theorem on $[s_k^+,s_k^++\eta]$ gives $d_{k+1}^+\le d_k^++\eta$;
+the same holds on the left. By induction, for $k\le N$ the zeros
+$s_k^\pm$ exist and lie in $[w_0-3,w_0+3]$, and $d_k^++d_k^-\le(2k-1)\eta$. By
+convexity and monotonicity
+$\omega(d_k^+)+\omega(d_k^-)\ge2\omega((k-\frac12)\eta)$; the other zeros
+in $[w_0-3,w_0+3]$ contribute positive terms. With the series of $\omega$
+and geometric sums, the left side of the lemma is at least
+\[
+ 2\sum_{k=1}^N\omega\bigl((k-\tfrac12)\eta\bigr)
+ =2\sum_{l\ \mathrm{odd}}\frac{1-e^{-2\alpha lN\eta}}{l\,\sinh(\alpha l\eta)} .
+\]
+
+\emph{Five terms.} All terms are positive; we keep $l=1,3,5,7,9$. For
+them $1-e^{-2\alpha lN\eta}\ge1-e^{-2\alpha\cdot2.849}>0.998$, since
+$N\eta>3-\eta>2.849$. For $t>0$,
+$1/\sinh t\ge1/t-t/6$: for $t^2<6$ compare the series,
+$\sinh t/t\le\sum_k(t^2/6)^k$ since $(2k+1)!\ge6^k$; for $t^2\ge6$ the
+right side is not positive. With
+$\Sigma=1+\frac19+\frac1{25}+\frac1{49}+\frac1{81}=\frac{117469}{99225}>1.18386$,
+the left side of the lemma is therefore at least
+\[
+ 2\cdot0.998\Bigl(\frac{\Sigma}{\alpha\eta}-\frac{5\alpha\eta}6\Bigr)
+ \ge\frac{2\cdot0.998\,\Sigma}{\alpha\pi}\sqrt{2j-11.25}-\frac{5\alpha\eta}3 .
+\]
+Here $\alpha<1.2342$ and $\alpha\pi=11\pi^2/28<3.8774$, so
+$2\cdot0.998\,\Sigma/(\alpha\pi)>2.36299/3.8774>0.6094>0.608$ and
+$5\alpha\eta/3<5\cdot1.2342\cdot0.151/3<0.3107<0.315$.
+\end{proof}
+
+\emph{The numbers of Step~3.} Put
+$\mathcal D_m(n)=0.608\sqrt{2n-11.25}-0.315-\log(50000\,m^2/(n(m-n)))$
+for real $n\in[m/2,m-1]$. Its second derivative
+$-0.608\,(2n-11.25)^{-3/2}-n^{-2}-(m-n)^{-2}$ is negative, so its minimum
+is at an end. At $n=m/2$ the function is $0.608\sqrt{m-11.25}-0.315-\log200000$, which increases with $m$ and at
+$m=450$ exceeds $12.4203-12.2061>0.214$. At $n=m-1$,
+$50000\,m/(m-1)\le50000\cdot450/449<50200$ gives
+$\mathcal D_m(m-1)\ge0.608\sqrt{2m-13.25}-0.315-\log(50200\,m)$. At
+$m=450$ this exceeds $17.7902-16.9331>0.857$, and its derivative
+$0.608/\sqrt{2m-13.25}-1/m$ is positive, because
+$0.369664\,m^2-2m+13.25$ has a negative discriminant. So
+$\mathcal D_m(n)>0$ for all $m\ge450$ and $m/2\le n\le m-1$, with the
+smallest margin $\mathcal D_{450}(225)>0.214$.
+
+\subsection{The index pairs \texorpdfstring{$(2,4)$, $(3,4)$, $(4,5)$ and $(5,6)$}{(2,4), (3,4), (4,5) and (5,6)}}\label{app:small}
+We prove the bounds for these pairs stated in the paragraph ``The
+indices $m\le6$'' of Section~\ref{sec:gap}. They hold for all
+$a,b\in\C$, so we may write $F=1+2z+aH_n+bH_m$.
+
+\paragraph{Nodes.}
+As in Section~\ref{sec:cubic} put $w=z+1/2$, which does not change
+imaginary parts; $F(w_1)$ means the value of $F$ at $z=w_1-1/2$. With
+$q_j(w)=H_j(w-1/2)/w$,
+\begin{gather}
+ F=w\,\bigl(2+a\,q_n(w)+b\,q_m(w)\bigr),\qquad q_2=4w-4-w^{-1},\qquad q_3=8w^2-12w-6+5w^{-1},\label{app:small:eq:F}\\
+ q_4=16w^3-32w^2-24w+40+w^{-1},\qquad q_5=32w^4-80w^3-80w^2+200w+10-41w^{-1}.\notag
+\end{gather}
+For nonzero $w_1\ne w_2$ with sum $S$ and product $p$, the quotient
+$(w_1^k-w_2^k)/(w_1-w_2)$ is $1$, $S$, $S^2-p$, $S^3-2pS$ for
+$k=1,2,3,4$ and $-1/p$ for $k=-1$, so the divided differences
+$[q_j]=(q_j(w_1)-q_j(w_2))/(w_1-w_2)$ are
+\begin{equation}\label{app:small:eq:dd}
+ \begin{gathered}
+ {}[q_2]=4+\tfrac1p,\qquad [q_3]=8S-12-\tfrac5p,\qquad
+ [q_4]=16(S^2-p)-32S-24-\tfrac1p,\\
+ [q_5]=32(S^3-2pS)-80(S^2-p)-80S+200+\tfrac{41}p .
+ \end{gathered}
+\end{equation}
+Distinct nonzero real $w_1,w_2$ are a \emph{pair of nodes} for $(n,m)$
+if $[q_n]=[q_m]=0$. Then $F/w$ takes the same value at $w_1$ and $w_2$
+for all $a,b$, by \eqref{app:small:eq:F}. So, by the paragraph
+``Equal-value points'' of Section~\ref{sec:gap}, if $F$ has no real
+zero, its argument changes between $w_1-1/2$ and $w_2-1/2$ by an odd
+multiple of $\pi$ if $w_1w_2<0$ and by an even one if $w_1w_2>0$, and
+$F(w_1)/F(w_2)=w_1/w_2$, that is, for the zeros $\omega_j$ of $F$ in
+the variable $w$, with multiplicity,
+\begin{equation}\label{app:small:eq:prod}
+ \prod_{j=1}^N\frac{w_1-\omega_j}{w_2-\omega_j}=\frac{w_1}{w_2}.
+\end{equation}
+
+\paragraph{The pair \texorpdfstring{$(2,4)$}{(2,4)}.}
+If $b\ne0$, then $F/(16b)=z^4+c_2z^2+c_1z+c_0$ with $c_2=a/(4b)-3$,
+$c_1=1/(8b)$ and $c_0=(c_1-c_2)/2-3/4$, so that
+\begin{equation}\label{app:small:eq:con}
+ 4c_0+2c_2-2c_1+3=0 .
+\end{equation}
+Conversely, a quartic $z^4+c_2z^2+c_1z+c_0$ with $c_1\ne0$ that
+satisfies \eqref{app:small:eq:con} is $F/(16b)$ for $b=1/(8c_1)$,
+$a=4b(c_2+3)$; its zeros have sum zero.
+
+Put $f(z)=12z^4+16z^3+12z^2-3$. Since $f'(t)=24t(2t^2+2t+1)$ and
+$f(0)=-3$, $f$ has two real zeros $-r_1<0<r_2$ and two conjugate
+nonreal zeros; let $z_*$ be the one with $\Imag z_*>0$, and
+$h_{24}=\Imag z_*$. The values $f(-\frac{27}{40})=\frac{24243}{640000}$,
+$f(-\frac23)=-\frac1{27}$, $f(\frac38)=-\frac{237}{1024}$,
+$f(\frac25)=\frac{157}{625}$ give $2/3<r_1<27/40$ and $3/8<r_2<2/5$. The
+zeros of $f$ have product $-1/4$ and sum $-4/3$, so
+$|z_*|^2=1/(4r_1r_2)\in(25/27,1)$ and
+$\Real z_*=(r_1-r_2-4/3)/2\in(-8/15,-31/60)$. So
+$h_{24}^2=|z_*|^2-(\Real z_*)^2$ lies between
+$25/27-64/225=433/675>16/25$ and $1-1/4$: $16/25<h_{24}^2<3/4$ and
+$4/5<h_{24}<\sqrt3/2$. For $u\in\C$ the quartic $(z-u)^3(z+3u)$ has
+$c_2=-6u^2$, $c_1=8u^3$, $c_0=-3u^4$, and the left side of
+\eqref{app:small:eq:con} is $-f(u)$. So $(z-z_*)^3(z+3z_*)$ is $F/(16b)$
+for
+\begin{equation}\label{app:small:eq:cand24}
+ b=1/(64z_*^3),\qquad a=(12-24z_*^2)\,b ,
+\end{equation}
+and this $F$, with zeros of heights $h_{24}$ and $3h_{24}$, has height
+$h_{24}$; so has the polynomial with the conjugate coefficients.
+
+\begin{lemma}\label{app:small:lem:fd}
+Let $\mathcal D(z)=4z^2+4z+2$, $\mathcal N(z)=4z^4-4z^2+3$ and, for real
+$d$, $f_d(z)=(2z+d)^2\mathcal D(z)-\mathcal N(z)$. If $d\ne0$, then $f_d$
+has no zero $z$ with $\Imag z\ge h_{24}$.
+\end{lemma}
+
+\begin{proof}
+We have $f_0=f$ and $f'=12z\mathcal D$. The zeros $-1/2\pm i/2$ of
+$\mathcal D$ have height $1/2<h_{24}$, so $\mathcal R=\mathcal N/\mathcal D$
+is analytic for $\Imag z\ge h_{24}$, and there $f_d(z)=0$ exactly when
+$\mathcal R(z)=(2z+d)^2$.
+
+\emph{(a) A polynomial on the line.} For real $\rho_1,\rho_2$,
+$X=(\rho_1+i\rho_2)^2$ and $y_0>0$, expansion gives
+\begin{equation}\label{app:small:eq:sqrt}
+ (\Imag X)^2-4y_0^2(\Real X+y_0^2)=4(\rho_2^2-y_0^2)(\rho_1^2+y_0^2).
+\end{equation}
+Put $v_*=h_{24}^2$ and $z_s=s-1/2+ih_{24}$ for real $s$. By
+\eqref{app:small:eq:sqrt} with $X=\mathcal R(z_s)$ and $y_0=2h_{24}$,
+\begin{equation}\label{app:small:eq:Delta}
+ \Delta(s):=\frac{|\mathcal D(z_s)|^4}{4v_*}\Bigl(16v_*\bigl(\Real\mathcal R(z_s)+4v_*\bigr)
+ -\bigl(\Imag\mathcal R(z_s)\bigr)^2\Bigr)
+ =\frac{|\mathcal D(z_s)|^4}{v_*}(4v_*-\rho_2^2)(4v_*+\rho_1^2)
+\end{equation}
+for either square root $\rho_1+i\rho_2$ of $\mathcal R(z_s)$; so
+$\Delta(s)=0$ exactly when these roots have imaginary part
+$\pm2h_{24}$. As $|\mathcal D|^2\mathcal R=\mathcal N\overline{\mathcal D}$,
+$\Delta$ is a polynomial in $s$; up to terms of degree at most one (the display below is used only for $\Delta''$, in (b)), exact
+expansion~\cite{records} gives
+\begin{align*}
+ \Delta(s)={}&768s^{10}-1536s^9+768(8v_*+1)s^8-256(24v_*+1)s^7+32(528v_*^2+120v_*+25)s^6\\
+ &-2304v_*(4v_*-1)s^5+16(1344v_*^3+144v_*^2+76v_*+27)s^4\\
+ &-16(384v_*^3-336v_*^2-16v_*+11)s^3+(13056v_*^4-3840v_*^3-1504v_*^2-240v_*+99)s^2 .
+\end{align*}
+
+\emph{(b) $\Delta''>0$.} The coefficient of $s^k$ in $\Delta''$ is
+$(k+2)(k+1)$ times that of $s^{k+2}$ in $\Delta$, and
+$16/25<v_*<3/4$. So the coefficients of $s^8$, $s^7$ in $\Delta''$ are
+$69120$, $-110592$; those of $s^6$, $s^4$, $s^2$ increase with $v_*$ and
+exceed their values at $16/25$, which are above $260000$, $300000$,
+$90000$; those of $s^5$, $s^3$ have absolute values at most
+$10752\cdot19<205000$ and $46080\cdot\frac34\cdot2<70000$; that of $s$,
+$-96\bigl(v_*^2(384v_*-336)+11-16v_*\bigr)$, has absolute value at most
+$96(\frac9{16}\cdot90.24+1)<5500$; and the constant one increases (half
+its derivative is at least
+$52224(\frac{16}{25})^3-11520(\frac34)^2-3008\cdot\frac34-240>0$), so it
+is at least its value $1026.3\ldots$ at $16/25$. With $\sigma=|s|$,
+\begin{align*}
+ \Delta''(s)\ \ge\ {}&\sigma^6(69120\sigma^2-110592\sigma+50000)
+ +\sigma^4(210000\sigma^2-205000\sigma+55000)\\
+ &+\sigma^2(245000\sigma^2-70000\sigma+6000)+(84000\sigma^2-5500\sigma+900),
+\end{align*}
+and these quadratics are positive, as $110592^2<4\cdot69120\cdot50000$,
+$205000^2<4\cdot210000\cdot55000$, $70000^2<4\cdot245000\cdot6000$ and
+$5500^2<4\cdot84000\cdot900$.
+
+\emph{(c) The only zero of $\Delta$.} Put $s_0=\Real z_*+1/2$, so that
+$z_{s_0}=z_*$. From $f(z_*)=0$, $\mathcal R=4z^2-f/\mathcal D$ and
+$f'=12z\mathcal D$ we get $\mathcal R(z_*)=4z_*^2$ and
+$\mathcal R'(z_*)=8z_*-12z_*=-4z_*$. The analytic square root $\rho$ of
+$\mathcal R$ near $z_*$ with $\rho(z_*)=2z_*$ has
+$\rho'(z_*)=\mathcal R'(z_*)/(2\rho(z_*))=-1$, so $\rho_2(s)=\Imag\rho(z_s)$
+has $\rho_2(s_0)=2h_{24}$ and $\rho_2'(s_0)=0$. By
+\eqref{app:small:eq:Delta}, near $s_0$ the polynomial $\Delta$ is
+$4v_*-\rho_2^2$, which vanishes with its derivative at $s_0$, times a
+smooth function. So $\Delta(s_0)=\Delta'(s_0)=0$, and by (b),
+$\Delta(s)>0$ for $s\ne s_0$.
+
+\emph{(d) No zero on the line.} If $d$ is real and $f_d(z_s)=0$, then
+$2z_s+d$ is a square root of $\mathcal R(z_s)$ with imaginary part
+$2h_{24}$. By (a) and (c), $z_s=z_*$, and
+$(2z_*+d)^2=\mathcal R(z_*)=4z_*^2$ gives $d=0$ or $d=-4z_*\notin\R$.
+
+\emph{(e) End of the proof.} The leading coefficient of $f_d$ is $12$
+for all $d$, so the zeros of $f_d$ depend continuously on $d$, and by
+(d) their number in $\Imag z>h_{24}$ is constant for $d>0$ and for
+$d<0$. For large $|d|$ it is zero, by Hurwitz's theorem:
+$f_d/d^2\to\mathcal D$ and $f_d(dt)/d^4\to4t^2(3t+1)(t+1)$ locally
+uniformly, so two zeros of $f_d$ are near $-1/2\pm i/2$, of height
+near $1/2$, and the other
+two are $dt$ with $t$ near $-1$ and near $-1/3$, real because each is
+the only zero in a disk symmetric under conjugation and $f_d$ is real.
+\end{proof}
+
+\begin{lemma}\label{app:small:lem:24}
+Every polynomial $F=1+2z+aH_2+bH_4$ satisfies
+$\Ht(F)\le h_{24}=0.8286\ldots<\sqrt3/2$, with equality exactly for the
+polynomial \eqref{app:small:eq:cand24}, whose zeros are
+$z_*,z_*,z_*,-3z_*$, and for the one with the conjugate coefficients.
+\end{lemma}
+
+\begin{proof}
+\emph{(i)} If $b=0$, then $\Ht(F)\le1/2$, as for $(2,3)$ in
+Section~\ref{sec:cubic} (``A relation between the zeros''). Put
+$\eta=\sup_{a,b\in\C}\Ht(F)$; by \eqref{app:small:eq:cand24},
+$\eta\ge h_{24}>4/5$.
+
+\emph{(ii) If $(a',b')\ne(0,0)$, then $G=a'H_2+b'H_4$ has a zero of
+height less than $1/2$.} This is clear if $b'=0$. If $b'\ne0$, the
+normal form without the term $1+2z$ gives
+$G/(16b')=(z^2-X_1)(z^2-X_2)$ with $(X_1-\frac12)(X_2-\frac12)=-\frac12$.
+If $X_1-1/2$ is real, so is $X_2-1/2$, with the opposite sign; so one
+$X_k$ exceeds $1/2$, and $G$ has a real zero. Otherwise, conjugating $G$ if necessary,
+$X_1-\frac12=\varrho_1e^{i\varphi}$ and
+$X_2-\frac12=\varrho_2e^{i(\pi-\varphi)}$ with $0<\varphi<\pi$ and
+$\varrho_1\varrho_2=\frac12$. Let $y_0$ be the height of $G$, and
+suppose $y_0>0$. The
+zeros $\pm\sqrt{X_1}$ have $|\Imag|\ge y_0$, so by
+\eqref{app:small:eq:sqrt},
+$\varrho_1^2\sin^2\varphi-4y_0^2\varrho_1\cos\varphi-4y_0^2(y_0^2+\frac12)\ge0$.
+This quadratic in $\varrho_1$ is negative at $0$, so $\varrho_1$ is at
+least its positive root
+$\lambda(\varphi)=2y_0\bigl(y_0\cos\varphi+\sqrt{y_0^2+\frac12\sin^2\varphi}\,\bigr)/\sin^2\varphi$.
+Likewise $\varrho_2\ge\lambda(\pi-\varphi)$, and
+$\frac12=\varrho_1\varrho_2\ge\lambda(\varphi)\lambda(\pi-\varphi)
+=4y_0^2(y_0^2+\frac12)/\sin^2\varphi\ge4y_0^2(y_0^2+\frac12)$. So
+$8y_0^4+4y_0^2-1\le0$, that is, $y_0^2\le(\sqrt3-1)/4<1/4$.
+
+\emph{(iii) $\eta$ is attained.} Let $F_j=1+2z+a_jH_2+b_jH_4$ with
+$\Ht(F_j)\to\eta$. If $M_j=\max(|a_j|,|b_j|)$ were unbounded, a
+subsequence of $F_j/M_j$ would tend locally uniformly to some
+$a'H_2+b'H_4\ne0$, and by (ii) and Hurwitz's theorem $F_j$ would have a
+zero of height less than $1/2<\eta$ for large $j$. So a subsequence of
+$(a_j,b_j)$ tends to some $(a,b)$; by Hurwitz's theorem each zero of the
+limit $F$ (not constant) is a limit of zeros of the $F_j$, so
+$\Ht(F)=\eta$. From now on $F$ is any polynomial of the pair with
+$\Ht(F)=\eta=y$; by (i), $b\ne0$ and $F$ has degree four. Its
+\emph{contacts} are its zeros of height $y$, with multiplicity.
+
+\emph{(iv) At least three contacts.} By \eqref{app:small:eq:F}, a
+nonreal zero $\zeta$ of $F$ satisfies, with $\omega=\zeta+1/2$,
+$a\,q_2(\omega)+b\,q_4(\omega)=-2$, and if it is double, also
+$a\,q_2'(\omega)+b\,q_4'(\omega)=0$, where $q_2'=4+w^{-2}$ and
+$q_4'=48w^2-64w-24-w^{-2}$. Suppose that there are at most two contacts.
+Move each contact $\zeta$ to $\zeta+i\epsilon\,\Imag\zeta/|\Imag\zeta|$
+($\epsilon>0$ small) and solve these equations at the moved contacts
+for $(a_\epsilon,b_\epsilon)$; there is a solution that tends to
+$(a,b)$. With one simple contact, the row $(q_2(\omega),q_4(\omega))$ is
+not zero, as its product with $(a,b)$ is $-2$; solve for a coefficient
+whose entry is not zero. With two simple contacts, the two rows are
+independent: if not, they are equal (both have product $-2$ with
+$(a,b)$), so $[q_2]=[q_4]=0$, and \eqref{app:small:eq:dd} gives
+$p=-1/4$ and $16(S^2-2S-1)=0$; then $\omega_1,\omega_2$, the zeros of
+$w^2-Sw-1/4$ with $S$ real, are real, but contacts are not. With a double contact, the rows
+$(q_2(\omega),q_4(\omega))$ and $(q_2'(\omega),q_4'(\omega))$ are
+independent: if not, the second is zero (its product with $(a,b)$ is
+$0$), but $q_2'(\omega)=0$ gives $\omega^2=-1/4$, and then
+$q_4'(\omega)=-32-64\omega=0$ gives $\omega=-1/2$. For small $\epsilon$,
+$F_\epsilon$ has degree four, the moved contacts as zeros of height
+$y+\epsilon$ with the same multiplicities, and its other zeros near the
+zeros of $F$ of height greater than $y$; so $\Ht(F_\epsilon)>\eta$,
+which is impossible.
+
+\emph{(v) The position of the zeros.} The imaginary parts of the four
+zeros have sum zero and absolute values at least $y$, and at least three
+are $\pm y$. Up to conjugation, one or two are negative. If one is, it
+is minus the sum of the others, at most $-3y$, so the others are $y$
+and it is $-3y$. If two are, the positive ones and the absolute values
+of the negative ones have equal sums, and three of these four numbers
+are $y$, so all are. So, after conjugating $F$ if necessary: (A) two
+zeros lie on each line $\Imag z=\pm y$, or (B) three lie on $\Imag z=y$
+and one on $\Imag z=-3y$.
+
+\emph{(vi) Case (A) is impossible.} Let $\alpha=x+iy$ be the mean of the two
+upper zeros; as the zeros have sum zero, they are $\alpha\pm t_1$, $-\alpha\pm t_2$
+with real $t_1,t_2$. With $U=t_1^2+t_2^2$ and $V=t_1^2-t_2^2$ (so
+$U\ge|V|$), expansion gives $c_2=-2\alpha^2-U$,
+$c_1=-2\alpha V$, $c_0=\alpha^4-\alpha^2U+(U^2-V^2)/4$, and \eqref{app:small:eq:con}
+becomes $4\alpha^4-4\alpha^2(1+U)+4\alpha V+U^2-V^2-2U+3=0$. Put $\beta=1+U-2x^2+2y^2$,
+$X=4x^2$, $Y=4y^2$. The imaginary part of the left side is
+$4y(V-2x\beta)$, so $V=2x\beta$; with this and $U=\beta-1+X/2-Y/2$ the
+real part is $-X(\beta^2-2\beta+2+Y)+\beta^2-4\beta+6+2Y$. As
+$\beta^2-2\beta+2+Y>0$,
+\begin{equation}\label{app:small:eq:X}
+ X=2+\frac{2-\beta^2}{\beta^2-2\beta+2+Y},\qquad
+ 1-X=\frac{2\beta-4-Y}{\beta^2-2\beta+2+Y} ,
+\end{equation}
+and $U\ge|V|=\sqrt X|\beta|$ reads $2\beta+X-Y-2\ge2\sqrt X|\beta|$. Now
+$Y>2$, as $y>4/5$, and $X\le2+2/(1+Y)<Y+2$. So $2\beta\ge Y+2-X>0$,
+hence $\beta>0$, and $2\beta(1-\sqrt X)\ge Y+2-X>0$, hence $\sqrt X<1$.
+By \eqref{app:small:eq:X},
+\[
+ Y+2-X\le2\beta(1-\sqrt X)=\frac{2\beta(2\beta-4-Y)}{(1+\sqrt X)(\beta^2-2\beta+2+Y)}<\frac4{1+\sqrt X},
+\]
+because $4(\beta^2-2\beta+2+Y)-2\beta(2\beta-4-Y)=8+4Y+2Y\beta>0$. But
+with $\sigma=\sqrt X\in[0,1)$ we have $Y+2-X>4-\sigma^2$ and
+$(4-\sigma^2)(1+\sigma)-4=\sigma(4-\sigma-\sigma^2)\ge0$, so
+$Y+2-X>4/(1+\sigma)$, a contradiction.
+
+\emph{(vii) In case (B) an upper zero is repeated.} Let $\alpha=x+iy$ be the
+mean of the three upper zeros $\alpha+t_k$, with real $t_k$ of sum zero; the
+fourth zero is $-3\alpha$. Write $\prod_k(t-t_k)=t^3-\ell_1t-\ell_0$, with
+$\ell_1,\ell_0$ real. Then
+$F/(16b)=\bigl((z-\alpha)^3-\ell_1(z-\alpha)-\ell_0\bigr)(z+3\alpha)$, and
+\eqref{app:small:eq:con} becomes $(12\alpha-2)\ell_0=-f(\alpha)+(12\alpha^2+4\alpha-2)\ell_1$.
+As $\Imag \alpha>0$ and $12\alpha^2+4\alpha-2=(12\alpha-2)(\alpha+\frac12)-1$, this is
+$\ell_0=-f(\alpha)/(12\alpha-2)+\bigl(\alpha+\frac12-1/(12\alpha-2)\bigr)\ell_1$, where the
+coefficient of $\ell_1$ has imaginary part
+$y+12y/|12\alpha-2|^2>0$. So its imaginary part determines $\ell_1$, and then
+its real part determines $\ell_0$: for each $\alpha$ with $\Imag \alpha>0$ there is
+exactly one real pair $(\ell_1(\alpha),\ell_0(\alpha))$, continuous in $\alpha$. If the $t_k$ were distinct, then
+$4\ell_1^3-27\ell_0^2>0$ would persist at $\alpha+i\epsilon$ for small
+$\epsilon>0$, and the quartic with the zeros $-3(\alpha+i\epsilon)$ and
+$\alpha+i\epsilon+t$, for the three real zeros $t$ of
+$t^3-\ell_1(\alpha+i\epsilon)t-\ell_0(\alpha+i\epsilon)$, would satisfy
+\eqref{app:small:eq:con} and have a coefficient of $z$ near $c_1\ne0$;
+so it would be $F_\epsilon/(16b_\epsilon)$ for a polynomial $F_\epsilon$
+of the pair, of height $y+\epsilon>\eta$. Hence the upper zeros are
+$\alpha+t,\alpha+t,\alpha-2t$ for a real $t$.
+
+\emph{(viii) End of the proof.} Put $z_0=\alpha+t$ and $d=-3t$. The zeros of
+$F$ are $z_0,z_0,z_0+d,-3z_0-d$, and expanding
+$(z-z_0)^2(z-z_0-d)(z+3z_0+d)$ shows that the left side of
+\eqref{app:small:eq:con} is $-f_d(z_0)$. As $\Imag z_0=y\ge h_{24}$,
+Lemma~\ref{app:small:lem:fd} gives $d=0$. Then $f(z_0)=0$ and
+$\Imag z_0>0$, so $z_0=z_*$, $F/(16b)=(z-z_*)^3(z+3z_*)$, and $a,b$ are
+given by \eqref{app:small:eq:cand24}. Hence $\eta=h_{24}$; and every
+polynomial of the pair with height $h_{24}$ has height $\eta$, so by
+(iv)--(viii) it is \eqref{app:small:eq:cand24} or, if $F$ was conjugated
+in (v), the polynomial with the conjugate coefficients.
+\end{proof}
+
+\paragraph{The pair \texorpdfstring{$(3,4)$}{(3,4)}.}
+Let $t_1<t_2<t_3$ be the zeros of $5t^3+9t^2-45t-25$. For $S=(t_k+3)/2$
+and $p=5/(4t_k)$, \eqref{app:small:eq:dd} gives $[q_3]=4t_k-4t_k=0$ and
+$[q_4]=\frac4{5t_k}(5t_k^3+9t_k^2-45t_k-25)=0$. So the zeros of
+$w^2-Sw+p$, if real, distinct and nonzero, are a pair of nodes for
+$(3,4)$. In the variable $z$ they are the zeros $l_k<r_k$ of
+$4t_k(z+\frac12)^2-2t_k(t_k+3)(z+\frac12)+5$; put $I_k=[l_k,r_k]$. Sign
+changes give the intervals for $t_k$ in the table below, and exact
+rational arithmetic~\cite{records} shows that, for every $t$ in the
+interval of $t_k$, this quadratic with $t$ in place of $t_k$ changes
+sign on the intervals given for $l_k$ and $r_k$, which therefore
+contain them:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+$k$ & $10^{12}\,t_k$ & $l_k$ & $r_k$\\\midrule
+1 & $(-3815393485570,-3815393485569)$ & $(-1.311446,-1.311445)$ & $(-0.096252,-0.096251)$\\
+2 & $(-517404417703,-517404417702)$ & $(-1.553003,-1.553002)$ & $(1.794300,1.794301)$\\
+3 & $(2532797903271,2532797903272)$ & $(-0.308319,-0.308318)$ & $(2.074717,2.074718)$\\\bottomrule
+\end{tabular}
+\end{center}
+So the $l_k,r_k$ are real, distinct and not $-1/2$; and $-1/2$ lies in
+$I_1$ and $I_2$ and to the left of $I_3$;
+$|I_1|<1.215195<10/7$ and $|I_3|<2.383037$, so
+$|I_3|^2<300/49=12(5/7)^2$. Let $\theta_k$ be the signed angle $\theta$
+of Section~\ref{sec:gap} for $I_k$. The right side of \eqref{eq:cot}
+increases with $(x-\mu)^2$, and at $x=\mu$ it is
+$(y^2-s^2)/(2|y|s)$, which increases with $|y|$; so at a point of height at
+least $y_0$ the angle $\theta_I$ of an interval $I$ of half-length
+$\varsigma$ satisfies
+$\cot|\theta_I|\ge(y_0^2-\varsigma^2)/(2y_0\varsigma)=\cot\bigl(2\arctan(\varsigma/y_0)\bigr)$.
+As $|I_1|/(2y_0)<1$ and $|I_3|/(2y_0)<\sqrt3$ for $y_0=5/7$, we get
+$|\theta_1|<\pi/2$ and $|\theta_3|<2\pi/3$ at every point of height at
+least $5/7$.
+
+\begin{lemma}\label{app:small:lem:34}
+Every polynomial $F=1+2z+aH_3+bH_4$ satisfies $\Ht(F)<5/7$.
+\end{lemma}
+
+\begin{proof}
+If $b=0$, then $F$ is a trinomial or has a real zero, and
+$\Ht(F)\le K<5/7$ by Schmeisser's theorem~\cite{gs}. Let $b\ne0$, and
+suppose that every zero of $F$ has height at least $5/7$. Then $F$ has
+degree four and no real zero. As $F/(16b)=z^4+\frac a{2b}z^3-3z^2+\dots$,
+the two zeros of $F''$ have product $-1/2$. If the four zeros of $F$
+lay in one half-plane $\pm\Imag z\ge5/7$, then by the Gauss--Lucas
+theorem, applied twice, so would the zeros of $F''$, and their product
+would have modulus at least $25/49>1/2$.
+
+The sum $\sum_j\theta_k(z_j)$ over the zeros $z_j$ of $F$ is the change
+of the argument of $F$ along $I_k$ (Section~\ref{sec:gap}). As $-1/2$
+lies in $I_1$ and $I_2$ but not in $I_3$, it is an odd multiple of $\pi$
+for $k=1,2$ and an even one for $k=3$, by the paragraph ``Nodes''. With
+two zeros on each side of the real axis, $|\theta_1|<\pi/2$ would put $\sum_j\theta_1(z_j)$ in $(-\pi,\pi)$. So, conjugating $F$ if
+necessary, $z_1,z_2,z_3$ are upper and $z_4$ is lower. Each $\theta_k$
+lies in $(0,\pi)$ at upper points and in $(-\pi,0)$ at lower ones, so
+$\sum_j\theta_1(z_j)$ and $\sum_j\theta_2(z_j)$ lie in $(-\pi,3\pi)$ and
+both equal $\pi$; as $|\theta_3|<2\pi/3$, $\sum_j\theta_3(z_j)$
+lies in $(-2\pi/3,2\pi)$ and equals $0$. Hence $g_{34}=5\theta_1-4\theta_2+2\theta_3$
+satisfies $\sum_jg_{34}(z_j)=\pi$.
+
+\emph{Claim: $-\pi+\arctan\frac1{14}<g_{34}(z)<\arctan\frac1{44}$ for
+$\Imag z\ge5/7$.} Let $I_k^+\supset I_k$ and $I_k^-\subset I_k$ be the
+intervals formed by the outer and by the inner ends of the intervals in
+the table. For $\Imag z>0$
+the angle $\theta_I(z)$ is the integral of a positive function over
+$I$, so it increases with $I$, and $g^-\le g_{34}\le g^+$ for
+$g^\pm=5\theta_{I_1^\pm}-4\theta_{I_2^\mp}+2\theta_{I_3^\pm}$. For
+$I=[l,r]$ and real $x$ put $Z_I(x)=(x-r+\frac57i)(x-l-\frac57i)$; at
+$z=x+\frac57i$ this is $(z-r)\overline{(z-l)}$, whose argument is
+$\theta_I(z)$. So
+$Z^\pm=Z_{I_1^\pm}^5\,\overline{Z_{I_2^\mp}}^{\,4}\,Z_{I_3^\pm}^2$ is a
+monic polynomial of degree $22$ in $x$ with argument $g^\pm(x+\frac57i)$
+modulo $2\pi$. Exact rational arithmetic~\cite{records} shows that the
+real polynomials $\Real Z^+-44\,\Imag Z^+$ and $\Real Z^--14\,\Imag Z^-$
+have no real zero (Sturm counts) and are positive at $x=0$, so they are
+positive. As
+$\Real Z^+-44\Imag Z^+=-\sqrt{1937}\,|Z^+|\sin(g^+-\arctan\frac1{44})$,
+and $g^+$ is continuous on the line $\Imag z=5/7$ and tends to $0$ at
+both ends, $g^+-\arctan\frac1{44}$ stays in $(-\pi,0)$ there, and so
+does its supremum on the line; in the same way $g^-$ and its infimum on
+the line exceed $\arctan\frac1{14}-\pi$. Each $\theta_I$ is harmonic for $\Imag z>0$, continuous
+on $\Imag z\ge5/7$ and tends to zero at infinity, so the maximum
+principle on large half-disks, as in the proof of
+Lemma~\ref{lem:third}, extends both bounds to $\Imag z\ge5/7$.
+
+As $g_{34}(z_4)=-g_{34}(\bar z_4)$, the claim gives
+$\sum_jg_{34}(z_j)<3\arctan\frac1{44}+\pi-\arctan\frac1{14}<\pi$, against
+$\sum_jg_{34}(z_j)=\pi$. The last inequality holds as these angles lie in
+$(0,\pi/2)$ and $\tan(3\arctan\frac1{44})=(3\cdot44^2-1)/(44^3-3\cdot44)$
+$=5807/85052<1/14$, since $14\cdot5807=81298$.
+\end{proof}
+
+\paragraph{The pair \texorpdfstring{$(4,5)$}{(4,5)}.}
+By \eqref{app:small:eq:dd},
+$[q_5]+41[q_4]=16\bigl(2S^3+36S^2-87S-49-4(S+9)p\bigr)$. So for
+$S\ne-9$, $[q_4]=[q_5]=0$ exactly when $p=(2S^3+36S^2-87S-49)/(4S+36)$
+and, for this $p$, $p\,[q_4]=4(S^6+14S^5-111S^4+228S^3-143S^2-6S+41)/(S+9)^2$
+vanishes. The sextic changes
+sign on $(-20.1032178007,-20.1032178006)$ and on $(2.910004,2.910005)$;
+let $S_1$, $S_2$ be zeros there and $p_1,p_2$ the corresponding $p$,
+which are not zero because $S+9$ and $2S^3+36S^2-87S-49$ do not vanish
+on these intervals. Let $\alpha_i<\beta_i$ be the zeros of
+$w^2-S_iw+p_i$. Exact rational arithmetic~\cite{records} shows that, for
+every $S$ in the interval of $S_i$, the quadratic
+$(4S+36)(w^2-Sw)+2S^3+36S^2-87S-49$ changes sign on each of the
+following intervals of $w$; so $(\alpha_1,\beta_1)$, $(\alpha_2,\beta_2)$
+are pairs of nodes for $(4,5)$, and
+\begin{equation}\label{app:small:eq:nodes45}
+ -20.11<\alpha_1<-20.09,\quad -\tfrac1{125000}<\beta_1<0,\quad
+ 0.43<\alpha_2<0.45,\quad 2.46<\beta_2<2.48 .
+\end{equation}
+
+\begin{lemma}\label{app:small:lem:45}
+Every polynomial $F=1+2z+aH_4+bH_5$ satisfies $\Ht(F)<17/20$.
+\end{lemma}
+
+\begin{proof}
+Put $y_0=17/20$ and
+$\mathcal K(w)=(w-\alpha_1)^2(w-\alpha_2)/\bigl((w-\beta_1)^2(w-\beta_2)\bigr)$.
+Suppose that every zero of $F$ has height at least $y_0$. Then $F$ has
+no real zero; let $\omega_1,\dots,\omega_N$, $N\le5$, be its zeros in
+the variable $w$. By \eqref{app:small:eq:prod} for the two pairs of
+nodes, the first one twice, and by \eqref{app:small:eq:nodes45},
+$\prod_j|\mathcal K(\omega_j)|=|\alpha_1/\beta_1|^2|\alpha_2/\beta_2|
+>(20\cdot125000)^2\cdot0.43/2.48>(20\cdot125000)^2/6>240^5$. As $240>1$
+and $N\le5$, it is enough to show that $|\mathcal K(w)|<240$ for
+$|\Imag w|\ge y_0$.
+
+Let $\mathcal K_0(w)=(w+20.10)^2(w-0.44)/\bigl(w^2(w-2.47)\bigr)$. On the
+line $w=x+iy_0$, the inequality $|\mathcal K_0|<225$ is the positivity
+of the sextic
+$225^2(x^2+y_0^2)^2((x-2.47)^2+y_0^2)-((x+20.10)^2+y_0^2)^2((x-0.44)^2+y_0^2)$,
+with leading coefficient $225^2-1$. Exact rational
+arithmetic~\cite{records} shows that it has no real zero (a Sturm
+count); it is positive at $x=0$. As $\mathcal K_0$ has only real poles
+and tends to one at infinity, its modulus on the line is bounded by a
+number less than $225$, and the maximum modulus principle on large
+half-disks gives $|\mathcal K_0|<225$ for $\Imag w\ge y_0$, and by
+symmetry for $\Imag w\le-y_0$. For real $\mu,\mu'$ and
+$|\Imag w|\ge y_0$ we have
+$|w-\mu|/|w-\mu'|\le1+|\mu-\mu'|/|w-\mu'|\le1+|\mu-\mu'|/y_0$. By
+\eqref{app:small:eq:nodes45}, $|\alpha_1+20.10|$, $|\alpha_2-0.44|$,
+$|\beta_2-2.47|<0.01=y_0/85$ and $|\beta_1|<1/125000$. Applying the bound
+to the factors $|w-\alpha_1|/|w+20.10|$ (twice), $|w-\alpha_2|/|w-0.44|$,
+$|w-2.47|/|w-\beta_2|$ and $|w|/|w-\beta_1|$ (twice) of
+$|\mathcal K/\mathcal K_0|$ gives
+$|\mathcal K(w)|<225(86/85)^4(1+1/106250)^2=235.78\ldots<240$ for
+$|\Imag w|\ge y_0$.
+\end{proof}
+
+\paragraph{The pair \texorpdfstring{$(5,6)$}{(5,6)}.}
+Let $w^2-Sw+p$ have distinct nonzero real zeros $w_1,w_2$, and let
+$r_l+s_lw$ be the remainder of $H_l(w-1/2)$ on division by it. Then
+$q_l(w_k)=r_l/w_k+s_l$, so $[q_l]=-r_l/p$, and $w_1,w_2$ are a pair of
+nodes for $(5,6)$ exactly when $r_5=r_6=0$. Division gives
+\begin{align*}
+ r_5&=(64S-80)p^2-(32S^3-80S^2-80S+200)p-41,\\
+ r_6&=-64p^3+(192S^2-384S-240)p^2-(64S^4-192S^3-240S^2+800S+60)p+31 .
+\end{align*}
+Let
+$\mathcal T(S)=82S^{10}-830S^9+2765S^8-1580S^7-9965S^6+21026S^5-14945S^4+11860S^3-18445S^2+7740S+2592$
+and
+$p(S)=(-205S^3+635S^2-255S-225)/(32S^6-240S^5+600S^4-540S^3+180S^2-532S+540)$.
+Exact arithmetic~\cite{records} shows that the denominator of $p(S)$ is
+prime to $\mathcal T$, and that $r_5(S,p(S))$ and $r_6(S,p(S))$, times
+the second and the third power of this denominator, are polynomials
+divisible by $\mathcal T$. So at a real zero $S$ of $\mathcal T$ the
+zeros of $w^2-Sw+p(S)$, if real, distinct and nonzero, are a pair of
+nodes for $(5,6)$. For each row of the table below, exact rational
+arithmetic~\cite{records} shows that $\mathcal T$ has a zero $S_i$
+within $2\cdot10^{-6}$ of $S_i^0$, and that, for every $S$ in a narrow
+interval about $S_i$ on which the denominator of $p$ keeps one sign, the
+quadratic $w^2-Sw+p(S)$ times this denominator changes sign on the
+intervals of radius $2\cdot10^{-6}$ about $\alpha_i^0$ and $\beta_i^0$.
+This gives five pairs of nodes $\alpha_i<\beta_i$ with
+$|\alpha_i-\alpha_i^0|,|\beta_i-\beta_i^0|<2\cdot10^{-6}$.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+$i$ & $1$ & $2$ & $3$ & $4$ & $5$\\\midrule
+$10^6S_i^0$ & $-2124505$ & $1102130$ & $1596804$ & $1828872$ & $2688410$\\
+$10^6\alpha_i^0$ & $-2048845$ & $-1805569$ & $-626158$ & $-555650$ & $360845$\\
+$10^6\beta_i^0$ & $-75660$ & $2907699$ & $2222962$ & $2384521$ & $2327565$\\
+$k_i$ & $2$ & $-2$ & $-3$ & $4$ & $1$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{app:small:lem:56}
+Every polynomial $F=1+2z+aH_5+bH_6$ satisfies $\Ht(F)<43/50$.
+\end{lemma}
+
+\begin{proof}
+Put $y_0=43/50$. With $k_i$ from the table, let $\gamma_i,\delta_i$ be
+$\alpha_i,\beta_i$ if $k_i>0$ and $\beta_i,\alpha_i$ if $k_i<0$, define
+$\gamma_i^0,\delta_i^0$ in the same way, and put
+$\mathcal K(w)=\prod_{i=1}^5\bigl((w-\alpha_i)/(w-\beta_i)\bigr)^{k_i}
+=\prod_i\bigl((w-\gamma_i)/(w-\delta_i)\bigr)^{|k_i|}$. Suppose that
+every zero of $F$ has height at least $y_0$. Then $F$ has no real zero;
+let $\omega_1,\dots,\omega_N$, $N\le6$, be its zeros in the variable
+$w$. Raising \eqref{app:small:eq:prod} for the $i$th pair to the power
+$k_i$, multiplying, and using
+$|\gamma_i/\delta_i|>(10^6|\gamma_i^0|-2)/(10^6|\delta_i^0|+2)$, we get
+$\prod_j|\mathcal K(\omega_j)|=\prod_i|\gamma_i/\delta_i|^{|k_i|}
+>38.8>(181/100)^6=35.16\ldots$, the product of the rational lower bounds
+being $38.89\ldots$. As $181/100>1$ and $N\le6$, it is enough to show
+that $|\mathcal K(w)|<181/100$ for $|\Imag w|\ge y_0$.
+
+Let
+$\mathcal K_0=\prod_i\bigl((w-\gamma_i^0)/(w-\delta_i^0)\bigr)^{|k_i|}$.
+On the line $w=x+iy_0$ the inequality $|\mathcal K_0|<9/5$ is the
+positivity of
+$81\prod_i((x-\delta_i^0)^2+y_0^2)^{|k_i|}-25\prod_i((x-\gamma_i^0)^2+y_0^2)^{|k_i|}$,
+a polynomial of degree $24$ (as $\sum_i|k_i|=12$) with leading
+coefficient $56$. Exact rational arithmetic~\cite{records} shows that it
+has no real zero (a Sturm count); it is positive at $x=0$. As in the
+proof of Lemma~\ref{app:small:lem:45}, $|\mathcal K_0|<9/5$ for
+$|\Imag w|\ge y_0$, and each of the $24$ factors
+$(w-\gamma_i)/(w-\gamma_i^0)$ and $(w-\delta_i^0)/(w-\delta_i)$ of
+$\mathcal K/\mathcal K_0$, counted with the exponents $|k_i|$, has
+modulus at most $1+2\cdot10^{-6}/y_0=1+1/430000$ there. Hence
+$|\mathcal K(w)|<\frac95(1+1/430000)^{24}=1.80010\ldots<181/100$ for
+$|\Imag w|\ge y_0$.
+\end{proof}
+
+\subsection{The pair \texorpdfstring{$(2,5)$}{(2,5)}}\label{app:p25}
+This part proves the statements of the paragraph on $(2,5)$ in
+Section~\ref{sec:gap}, with its $S$, $X$, $s_*$ and $\theta_*$. Let
+$I_*=[X-s_*,X+s_*]$, let $\theta_{I_*}$ be the signed angle $\theta$ of the
+paragraph ``Equal-value points'' for $I_*$, and put
+$Z_\pm=\tfrac12\bigl(S\pm\sqrt{S^2+1}\bigr)$, so that $X\pm s_*=Z_\pm-\tfrac12$.
+
+\begin{lemma}\label{app:p25:25}
+Let $F=1+2z+aH_2+bH_5$ with $a,b\in\C$.
+(a) $0<S<0.21$, $-1/2<X<0$ (so $|X|<1/2$), $1/2<s_*<0.511$ and
+$Z_-<0<Z_+$.
+(b) The endpoints $X\pm s_*$ of $I_*$ are equal-value points for $(2,5)$.
+(c) If $b\ne0$, then $F$ has a zero in the open strip $|\Imag z|<0.87$.
+\end{lemma}
+
+\begin{proof}
+(a) The cubic $2S^3-5S^2-4S+1$ takes the values $1$, $-0.041978$ and
+$-9/32$ at $S=0$, $0.21$ and $1/4$. Its derivative $6S^2-10S-4$ is convex
+and equals $-4$ at $0$ and $-49/8$ at $1/4$, so it is negative on
+$[0,1/4]$. Hence the cubic has exactly one zero in $(0,1/4)$, and it lies
+in $(0,0.21)$. So $-1/2<X<0$ and
+$1/4<s_*^2=(1+S^2)/4<1.0441/4<0.511^2$; finally $Z_+Z_-=-1/4$ and
+$Z_+>Z_-$.
+
+(b) In the notation of Appendix~\ref{app:small}
+($q_j(w)=H_j(w-1/2)/w$), $Z_\pm$ have sum $S$ and product $p=-1/4$, and
+\eqref{app:small:eq:dd} gives $[q_2]=4-4=0$ and
+$[q_5]=32(S^3+\tfrac S2)-80(S^2+\tfrac14)-80S+200-164=16(2S^3-5S^2-4S+1)=0$.
+So $Z_\pm$ are a pair of nodes for $(2,5)$, and $X\pm s_*$ are
+equal-value points.
+
+(c) \emph{Step 1: the angles.} Suppose that $b\ne0$ and that $F$ has no
+zero in the strip. Let $z_1,\dots,z_5$ be the zeros of $F$, counted with
+multiplicity, and put $\theta_k=|\theta_{I_*}(z_k)|$; then
+$|\Imag z_k|\ge0.87$. As $H_5=32z^5-160z^3+120z$ and $1+2z+aH_2$ has
+degree at most two, $F/(32b)=z^5-5z^3+\cdots$, and therefore
+\begin{equation}\label{app:p25:moments25}
+ \sum_{k=1}^5z_k=0,\qquad \sum_{k=1}^5z_k^2=0^2-2\cdot(-5)=10 .
+\end{equation}
+As $F$ has no real zero, (a), (b) and the paragraph ``Equal-value
+points'' show that $\sum_k\theta_{I_*}(z_k)$ is an odd multiple of $\pi$. Replacing $a,b$ by
+$\bar a,\bar b$ conjugates the zeros and negates the angles, so we may
+assume that
+\begin{equation}\label{app:p25:sum25}
+ \sum_{k=1}^5\theta_{I_*}(z_k)\ge\pi .
+\end{equation}
+The quotient $(y^2-s^2)/(2ys)$ increases with $y>0$ and decreases with
+$s>0$. So \eqref{eq:cot}, with $(x-\mu)^2\ge0$, and (a) give
+$\cot\theta_k\ge(0.87^2-s_*^2)/(1.74\,s_*)>(0.7569-0.511^2)/(1.74\cdot0.511)>5/9$,
+that is,
+\begin{equation}\label{app:p25:thetastar}
+ \theta_k<\theta_*<\pi/2\qquad(k=1,\dots,5).
+\end{equation}
+As $\theta_{I_*}(z_k)$ has the sign of $\Imag z_k$ and $2\theta_*<\pi$,
+at least three zeros are upper; by \eqref{app:p25:moments25} not all
+five are.
+
+\emph{Step 2: three upper angles with sum greater than $\pi$.} If exactly three zeros are upper, their angles have such a sum by
+\eqref{app:p25:sum25}. Otherwise let $z_1,\dots,z_4$ be upper and $z_5$
+lower, and put $\Sigma_*=\sum_{k\le4}(\Imag z_k)^2$. By
+\eqref{app:p25:moments25}, $|\Imag z_5|=\sum_{k\le4}\Imag z_k$, so
+$(\Imag z_5)^2\ge\Sigma_*$. Let $\mathbf x,\mathbf y\in\R^5$ be the
+vectors of the real and of the imaginary parts of $z_1,\dots,z_5$. By
+\eqref{app:p25:moments25}, $\mathbf x$ and $\mathbf y$ are orthogonal to
+$\mathbf 1=(1,\dots,1)$ and to each other, and
+$|\mathbf x|^2=10+|\mathbf y|^2=10+\Sigma_*+(\Imag z_5)^2$. Hence
+$\Real z_5=\mathbf x\cdot\mathbf p$, where $\mathbf p$ is the orthogonal
+projection of $(0,0,0,0,1)$ onto the orthogonal complement of $\mathbf 1$
+and $\mathbf y$, and
+$|\mathbf p|^2=\tfrac45-(\Imag z_5)^2/|\mathbf y|^2$. By the
+Cauchy--Schwarz inequality and $(\Imag z_5)^2\ge|\mathbf y|^2/2$,
+\begin{equation}\label{app:p25:proj}
+ (\Real z_5)^2\le|\mathbf x|^2|\mathbf p|^2
+ =10\Bigl(\frac45-\frac{(\Imag z_5)^2}{|\mathbf y|^2}\Bigr)
+ +\frac{4\Sigma_*-(\Imag z_5)^2}5\le3+\frac35\Sigma_* .
+\end{equation}
+By \eqref{eq:cot},
+$2s_*|\Imag z_k|\cot\theta_k=(\Real z_k-X)^2+(\Imag z_k)^2-s_*^2$ for
+every $k$. We add these identities for $k\le4$, subtract the one for
+$k=5$ times the weights $\Imag z_k/|\Imag z_5|$ $(k\le4)$, which have sum
+one, and insert
+$\sum_{k\le4}\Real z_k=-\Real z_5$ and
+$\sum_{k\le4}(\Real z_k)^2=|\mathbf x|^2-(\Real z_5)^2$. This gives
+\[
+ \sum_{k=1}^4 2s_*\Imag z_k\,(\cot\theta_k-\cot\theta_5)
+ =10+2\Sigma_*-2(\Real z_5)^2+4X\Real z_5+3X^2-3s_*^2 .
+\]
+By \eqref{app:p25:proj}, $|X|<1/2$ and $2\sqrt v\le2+v/2$ $(v\ge0)$, the
+right side is at least
+$4+\tfrac45\Sigma_*-2\sqrt{3+\tfrac35\Sigma_*}-3s_*^2\ge\tfrac12+\tfrac12\Sigma_*-3s_*^2$.
+This is positive, since $\Sigma_*\ge4\cdot0.87^2$, $s_*<0.511$ and
+$\tfrac12+1.5138-0.7834>0$. So $\theta_k<\theta_5$ for some $k\le4$,
+and by \eqref{app:p25:sum25} the other three upper angles have sum
+greater than $\pi$.
+
+\emph{Step 3: a rectangle.} Let $z_1,z_2,z_3$ be upper zeros as in Step~2,
+and $z_4,z_5$ the other two zeros. As $\theta_1+\theta_2+\theta_3>\pi$,
+\eqref{app:p25:thetastar} gives $\theta_j>\pi-2\theta_*>0$ for $j\le3$.
+Since
+$\cot(\pi-2\theta_*)=(1-\cot^2\theta_*)/(2\cot\theta_*)=(1-25/81)/(10/9)=28/45$,
+\eqref{eq:cot} gives
+$(\Real z_j-X)^2<s_*^2+\tfrac{56}{45}s_*\Imag z_j-(\Imag z_j)^2$ for
+$j\le3$. The right side increases with $s_*$, and, as
+$\tfrac{56}{45}\cdot0.511<0.64<1.74$, it decreases with $\Imag z_j\ge0.87$.
+At $s_*=0.511$ it is less than $0.0575<0.28^2$ at $\Imag z_j=0.87$ and
+negative at $\Imag z_j=1$. With $|X|<1/2$ this gives
+\begin{equation}\label{app:p25:rect}
+ |\Real z_j|<\tfrac45,\qquad 0.87\le\Imag z_j<1\qquad(j=1,2,3).
+\end{equation}
+
+\emph{Step 4: the other two zeros are lower.} By \eqref{app:p25:moments25},
+$\Delta_*=(z_4-z_5)^2=2(z_4^2+z_5^2)-(z_4+z_5)^2
+=20-2(z_1^2+z_2^2+z_3^2)-(z_1+z_2+z_3)^2$. By \eqref{app:p25:rect},
+$\Real(z_j^2)\le(\Real z_j)^2<16/25$ and
+$|\Imag(z_j^2)|=2|\Real z_j|\Imag z_j<8/5$ for $j\le3$, while
+$\Real\bigl((z_1+z_2+z_3)^2\bigr)<(12/5)^2$ and
+$\bigl|\Imag\bigl((z_1+z_2+z_3)^2\bigr)\bigr|<2\cdot\frac{12}5\cdot3$. Hence
+$\Real\Delta_*>20-6\cdot\frac{16}{25}-\frac{144}{25}=10.4$ and
+$|\Imag\Delta_*|<6\cdot\frac85+\frac{72}5=24$. So
+$(\Real(z_4-z_5))^2\ge\Real\Delta_*>10$ and
+$|\Imag(z_4-z_5)|=|\Imag\Delta_*|/(2|\Real(z_4-z_5)|)<24/(2\sqrt{10})<4$.
+If one of $z_4,z_5$ were upper, the other would be the only lower zero,
+and by \eqref{app:p25:moments25} its height would be the sum of the
+imaginary parts of the four upper zeros, at least $4\cdot0.87$; then
+$|\Imag(z_4-z_5)|\ge5\cdot0.87>4$. So $z_4$ and $z_5$ are lower.
+
+\emph{Step 5: the lower angles.} By \eqref{app:p25:moments25} and
+\eqref{app:p25:rect}, $|\Imag z_4|+|\Imag z_5|=\Imag(z_1+z_2+z_3)<3$, so
+$0.87\le|\Imag z_k|<2.13$ for $k=4,5$, and
+$\sum_k(\Imag z_k)^2<3+2.13\,(|\Imag z_4|+|\Imag z_5|)<3+2.13\cdot3=9.39$.
+The real part of \eqref{app:p25:moments25} gives
+$\sum_k(\Real z_k)^2=10+\sum_k(\Imag z_k)^2<20$, so
+$|\Real z_k-X|<\sqrt{20}+\tfrac12<5$. By \eqref{eq:cot}, $s_*>1/2$ and
+$|\Imag z_k|\ge0.87$,
+$\cot\theta_k<(25+2.13^2)/(2\cdot\frac12\cdot0.87)<34<35$, that is,
+$\theta_k>\arctan\frac1{35}$.
+
+\emph{Step 6: the contradiction.} By \eqref{app:p25:thetastar} and Step~5,
+the sum in \eqref{app:p25:sum25} is
+$\theta_1+\theta_2+\theta_3-\theta_4-\theta_5<3\theta_*-2\arctan\frac1{35}$.
+As $\tan\theta_*=9/5>\sqrt3$, the angle $3\theta_*-\pi$ lies in
+$(0,\pi/2)$, as $2\arctan\frac1{35}$ does, and by the triple-angle formula
+its tangent is
+$\bigl(3\cdot\frac95-(\frac95)^3\bigr)/\bigl(1-3(\frac95)^2\bigr)
+=\frac{27}{545}<\frac1{20}<\frac{35}{612}=\frac{2/35}{1-1/35^2}
+=\tan\bigl(2\arctan\frac1{35}\bigr)$.
+So the sum is less than $\pi$, contrary to \eqref{app:p25:sum25}.
+\end{proof}
+
+\ifexpanded %
+
+\fi %
+
+\ifexpanded %
+
+\fi %
+
+{\small
+\begin{thebibliography}{10}
+\bibitem{records} D. Goel, \emph{Proof records for the Hermite strip problem:
+certificates, input data and verifier programs},
+supplement to this paper, November 2026,
+\url{https://doi.org/10.5281/zenodo.24547213}
+\ifexpanded %
+\bibitem{companion} D. Goel, \emph{Tur\'an's Hermite strip problem (1967)
+is resolved: the sharp half-width is $0.90366\ldots$}, focused
+version of this paper, November 2026,
+\url{https://hexagonmath.org/2611.01106} and Zenodo archive
+\url{https://doi.org/10.5281/zenodo.24547227}
+\else %
+\bibitem{companion} D. Goel, \emph{Expanded Version of ``Tur\'an's Hermite strip problem (1967)
+is resolved: the sharp half-width is $0.90366\ldots$''}, expanded version of this paper (its Section~5 proves the value $h_0$ and its two extremal quintics), November 2026,
+\url{https://hexagonmath.org/2611.01105} and Zenodo archive
+\url{https://doi.org/10.5281/zenodo.24547221}
+\fi %
+\bibitem{dieudonne} J. Dieudonn\'e,
+\emph{La th\'eorie analytique des polyn\^omes d'une variable (\`a
+coefficients quelconques)}, M\'emorial des Sciences Math\'ematiques
+\textbf{93}, Gauthier-Villars, Paris, 1938,
+\url{http://www.numdam.org/item/MSM_1938__93__1_0/}
+\bibitem{giroux} A. Giroux,
+\emph{Estimates for the imaginary parts of the zeros of a polynomial},
+Proc. Amer. Math. Soc. \textbf{44} (1974), 61--67.
+\bibitem{h67} W.~K. Hayman, \emph{Research Problems in Function Theory},
+Athlone Press, London, 1967.
+\bibitem{hl} W.~K. Hayman and E.~F. Lingham,
+\emph{Research Problems in Function Theory: Fiftieth Anniversary Edition},
+Problem Books in Mathematics, Springer, Cham, 2019. We quote Problem~4.6,
+Update~4.6 and the tables from the draft of September 2018,
+\href{https://arxiv.org/abs/1809.07200}{arXiv:1809.07200}
+\bibitem{mt} E. Makai and P. Tur\'an,
+\emph{Hermite expansion and distribution of zeros of polynomials},
+Publ. Math. Inst. Hungar. Acad. Sci. \textbf{8} (1963), 157--163,
+\url{https://real.mtak.hu/201433/1/cut_MATKUTINT_8_1_-_2_1963_pp157_-_163.pdf}
+\bibitem{dlmf} NIST Digital Library of Mathematical Functions, equation
+18.18.28, \url{https://dlmf.nist.gov/18.18.E28}
+\bibitem{gs} G. Schmeisser,
+\emph{Optimale Schranken zu einem Satz \"uber Nullstellen Hermitescher Trinome},
+J. Reine Angew. Math. \textbf{246} (1971), 147--160,
+\url{https://gdz.sub.uni-goettingen.de/download/pdf/PPN243919689_0246/LOG_0011.pdf}
+\bibitem{gs02} G. Schmeisser,
+\emph{Estimates for the imaginary parts of the zeros of a polynomial},
+Math. Balkanica (N.S.) \textbf{16} (2002), 203--217,
+\url{https://www.math.bas.bg/infres/MathBalk/MB-16/MB-16-203-217.pdf}
+\bibitem{szego} G. Szeg\H{o}, \emph{Orthogonal Polynomials}, 4th ed.,
+Amer. Math. Soc., Providence, 1975.
+\bibitem{t74} P. Tur\'an, \emph{Az approxim\'aci\'oelm\'elet egyes nyitott
+probl\'em\'air\'ol} [On some open problems of approximation theory],
+Mat. Lapok \textbf{25} (1974), 21--75,
+\url{https://real-j.mtak.hu/9373/1/MTA_MatematikaiLapok_1974.pdf}
+\end{thebibliography}
+}
+\end{document}
+

@@ -1,9 +1,10 @@
 # Turán's Hermite strip problem (1967) is resolved: the sharp half-width is 0.90366...
 
 **Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** v6  
+**Version:** v7  
 **Permanent record:** https://mathpreprints.org/UCEHU.PJOCK  
 **Preprint (Zenodo, latest version):** [https://doi.org/10.5281/zenodo.24547227](https://doi.org/10.5281/zenodo.24547227)  
+**Preprint (Zenodo, v7):** [https://doi.org/10.5281/zenodo.25549379](https://doi.org/10.5281/zenodo.25549379)  
 **Preprint (Zenodo, v6):** [https://doi.org/10.5281/zenodo.25534038](https://doi.org/10.5281/zenodo.25534038)  
 **Preprint (Zenodo, v5.52):** [https://doi.org/10.5281/zenodo.25464650](https://doi.org/10.5281/zenodo.25464650)  
 **Prior Zenodo Editions:** [v5.51](https://doi.org/10.5281/zenodo.24837626) · [v5.40](https://doi.org/10.5281/zenodo.24547228)  
@@ -23,8 +24,8 @@ Lean 4 source: https://github.com/david44hello/paper_turan-1967-hermite-strip/tr
 
 ## Contents
 
-- `paper/Goel_Turan_1967_Hermite_strip_problem_resolved_v6.pdf` — Focused preprint (v6, 30 pages).
-- `paper/Goel_Turan_1967_Hermite_strip_problem_resolved_v6.tex` and `paper/figures/` — Complete LaTeX source and figures.
+- `paper/Goel_Turan_1967_Hermite_strip_problem_resolved_v7.pdf` — Focused preprint (v7, 30 pages).
+- `paper/Goel_Turan_1967_Hermite_strip_problem_resolved_v7.tex` and `paper/figures/` — Complete LaTeX source and figures.
 - `paper/expanded/` — Expanded version (v6, 41 pages): `Goel_Turan_1967_Hermite_strip_problem_expanded_v6.pdf` and its LaTeX source `Goel_Turan_1967_Hermite_strip_problem_expanded_v6.tex`. The Lean statements do not cover its Section 5 and Appendices A.5 and B.
 - `lean/` — Lean 4 formalization and certificate assumptions (unchanged from tag `v5.41`; see `lean/README.md` for verification instructions).
 - `comparator/` — Independent Lean challenge statements and comparator configuration checking `lean/` (unchanged from tag `v5.41`).
