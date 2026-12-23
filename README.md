@@ -8,7 +8,7 @@
 **Preprint (Zenodo, v6):** [https://doi.org/10.5281/zenodo.25534038](https://doi.org/10.5281/zenodo.25534038)  
 **Preprint (Zenodo, v5.52):** [https://doi.org/10.5281/zenodo.25464650](https://doi.org/10.5281/zenodo.25464650)  
 **Prior Zenodo Editions:** [v5.51](https://doi.org/10.5281/zenodo.24837626) · [v5.40](https://doi.org/10.5281/zenodo.24547228)  
-**Expanded version (with further results), v6:** [https://hexagonmath.org/2611.01105](https://hexagonmath.org/2611.01105) · [https://mathpreprints.org/GWKSS.CKZRP](https://mathpreprints.org/GWKSS.CKZRP) · [https://doi.org/10.5281/zenodo.25542639](https://doi.org/10.5281/zenodo.25542639)  
+**Expanded version (with further results), v7:** [https://hexagonmath.org/2611.01105](https://hexagonmath.org/2611.01105) · [https://mathpreprints.org/GWKSS.CKZRP](https://mathpreprints.org/GWKSS.CKZRP) · [https://doi.org/10.5281/zenodo.25549689](https://doi.org/10.5281/zenodo.25549689)  
 **Proof Records Supplement:** [https://doi.org/10.5281/zenodo.24547213](https://doi.org/10.5281/zenodo.24547213)  
 **Lean 4 Formalization (tag `v5.41`, 342 selected statements):** [https://github.com/david44hello/paper_turan-1967-hermite-strip/tree/v5.41/lean](https://github.com/david44hello/paper_turan-1967-hermite-strip/tree/v5.41/lean)  
 **Palomar Registration (Theorem 1's 3 statements on tag `v5.41`):** [https://palomar-registry.org/entry?id=PALOMAR-2026-11-28-000091&version=1](https://palomar-registry.org/entry?id=PALOMAR-2026-11-28-000091&version=1)  
@@ -26,7 +26,7 @@ Lean 4 source: https://github.com/david44hello/paper_turan-1967-hermite-strip/tr
 
 - `paper/Goel_Turan_1967_Hermite_strip_problem_resolved_v7.pdf` — Focused preprint (v7, 30 pages).
 - `paper/Goel_Turan_1967_Hermite_strip_problem_resolved_v7.tex` and `paper/figures/` — Complete LaTeX source and figures.
-- `paper/expanded/` — Expanded version (v6, 41 pages): `Goel_Turan_1967_Hermite_strip_problem_expanded_v6.pdf` and its LaTeX source `Goel_Turan_1967_Hermite_strip_problem_expanded_v6.tex`. The Lean statements do not cover its Section 5 and Appendices A.5 and B.
+- `paper/expanded/` — Expanded version (v7, 41 pages): `Goel_Turan_1967_Hermite_strip_problem_expanded_v7.pdf` and its LaTeX source `Goel_Turan_1967_Hermite_strip_problem_expanded_v7.tex`. The Lean statements do not cover its Section 5 and Appendices A.5 and B.
 - `lean/` — Lean 4 formalization and certificate assumptions (unchanged from tag `v5.41`; see `lean/README.md` for verification instructions).
 - `comparator/` — Independent Lean challenge statements and comparator configuration checking `lean/` (unchanged from tag `v5.41`).
 - `SHA256SUMS` — SHA-256 checksums of all release files on this commit.
