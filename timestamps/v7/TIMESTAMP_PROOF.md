@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 02:26:16 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `f018d01878f2ea745ab573db2a18641e4939c9155e209be92a8bc68b58540137`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 02:26:10 UTC** (signed by DigiCert, serial `0x1DC4CA349925475122B2C6BEC9E5A862`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 02:26 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981263 at 2026-12-23 02:36:44 UTC** (block hash `000000000000000000020f68411ecfa154186562c617ce69ddf668625cb2da2a`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `f018d01878f2ea745ab573db2a18641e4939c9155e209be92a8bc68b58540137`) at **`2026-12-23 02:26:10 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `Goel_Turan_1967_Hermite_strip_problem_resolved_v7_frozen.pdf.tsr` certifies `Goel_Turan_1967_Hermite_strip_problem_resolved_v7_frozen.pdf` (SHA-256 `23bab7cd2040f56e1f6107aa451b5fb20b94540650151f51d8e44a51dc0a6f09`) at **`2026-12-23 02:26:10 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `f018d01878f2ea745ab573db2a18641e4939c9155e209be92a8bc68b58540137`) — **Pending Bitcoin confirmation — submitted 2026-12-23 02:26 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `Goel_Turan_1967_Hermite_strip_problem_resolved_v7_frozen.pdf.ots` certifies `Goel_Turan_1967_Hermite_strip_problem_resolved_v7_frozen.pdf` (SHA-256 `23bab7cd2040f56e1f6107aa451b5fb20b94540650151f51d8e44a51dc0a6f09`) — **Pending Bitcoin confirmation — submitted 2026-12-23 02:26 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `f018d01878f2ea745ab573db2a18641e4939c9155e209be92a8bc68b58540137`) — **Confirmed in Bitcoin block #981263 at `2026-12-23 02:36:44 UTC`** (block `000000000000000000020f68411ecfa154186562c617ce69ddf668625cb2da2a`).
+- **OpenTimestamps (`.ots`):** `Goel_Turan_1967_Hermite_strip_problem_resolved_v7_frozen.pdf.ots` certifies `Goel_Turan_1967_Hermite_strip_problem_resolved_v7_frozen.pdf` (SHA-256 `23bab7cd2040f56e1f6107aa451b5fb20b94540650151f51d8e44a51dc0a6f09`) — **Confirmed in Bitcoin block #981263 at `2026-12-23 02:36:44 UTC`** (block `000000000000000000020f68411ecfa154186562c617ce69ddf668625cb2da2a`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25549379
